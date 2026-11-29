@@ -53,6 +53,7 @@ input{font:inherit}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .tile{border:none;text-align:left;background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 0 var(--line);border-top:8px solid var(--c);display:flex;flex-direction:column;gap:6px;min-height:150px}
 .tile:active{transform:translateY(3px)}
+.tile.paused{opacity:.5}
 .tile .ti{height:56px;display:flex;align-items:center}
 .tile .ti svg{height:56px;width:auto}
 .tile b{font-size:1.05em}
@@ -485,6 +486,10 @@ gleich(L){
     const eq=Math.random()<.5; const ang=eq?null:unequal(range(n));
     return mc(`<p>Ist der Kreis in <b>gleich große Teile</b> geteilt?</p><div class="figbox">${svgCircle(n,[],{angles:ang})}</div>`, `Kreis mit ${n} Teilen, ${eq?'gleich':'ungleich'} groß`, ['Ja','Nein'], eq?0:1,
       {sol: eq?`Ja. Alle ${n} Teile sind gleich groß. Ein Teil ist ${F(1,n)} des Kreises.`:'Nein. Die Kreisteile sind unterschiedlich groß.'}); }
+  if(Math.random()<.45){ const [rows,cols]=pick([[2,4],[3,4],[4,4],[2,5],[3,3],[2,6]]); const N=rows*cols; const ds=[2,3,4,5,6].filter(d=>N%d===0&&d<N); const d=pick(ds), need=N/d;
+    const yes=Math.random()<.5; let k=yes?need:need+pick([-1,1]); if(k<1) k=need+1; const sh=shuffle(range(N)).slice(0,k);
+    return mc(`<p>Ist der gefärbte Teil ${F(1,d)} der ganzen Fläche?</p><div class="figbox">${svgGrid(rows,cols,sh,{cell:40})}</div>`, `Raster ${rows}x${cols}, ${k} gefärbt: 1/${d}?`, ['Ja','Nein'], k===need?0:1,
+      {sol:`Die Fläche hat ${N} gleich große Kästchen. ${F(1,d)} davon sind ${N} : ${d} = ${need} Kästchen. Gefärbt sind ${k}. ${k===need?'Also ja, auch wenn die Kästchen verteilt liegen.':'Also nein.'}`}); }
   const f=pick(FIGS);
   return mc(`<p>Ist der gefärbte Teil ${F(f.ask[0],f.ask[1])} der ganzen Figur?</p><div class="figbox">${f.svg}</div>`, `Figur: gefärbter Teil ${f.ask[0]}/${f.ask[1]}?`, ['Ja','Nein'], f.yes?0:1, {sol:(f.yes?'Ja. ':'Nein. ')+f.why});
 },
@@ -665,6 +670,10 @@ mengen(L){
 
 /* ---------- Spielstand ---------- */
 const KEY='brueche-ueben-bruchling-v1';
+/* Regeln gegen Dauer-Üben in einem Bereich (hier anpassbar) */
+const RUN_LIMIT=12;     // so viele Aufgaben hintereinander im gleichen Bereich, dann Pause
+const PAUSE_OTHERS=6;   // so viele Aufgaben in anderen Bereichen beenden die Pause
+const MASTER_COINS=1;   // Münzen pro Aufgabe in einem gemeisterten Bereich (3 Sterne)
 const STAGES=[{xp:0,name:'Ei'},{xp:15,name:'Frisch geschlüpft'},{xp:50,name:'Kleiner Bruchling'},{xp:110,name:'Neugieriger Bruchling'},{xp:200,name:'Großer Bruchling'},{xp:320,name:'Meister-Bruchling'}];
 const COLORS={gruen:{c:'#7cc576',name:'Grün',p:0},blau:{c:'#6aa9e9',name:'Blau',p:10},lila:{c:'#a98ee0',name:'Lila',p:10},orange:{c:'#f6a650',name:'Orange',p:10},pink:{c:'#f191b8',name:'Pink',p:10},tuerkis:{c:'#4cc9c0',name:'Türkis',p:15},gold:{c:'#e8c13a',name:'Gold',p:40}};
 const ITEMS={
@@ -673,10 +682,10 @@ const ITEMS={
 };
 const BGS={himmel:{name:'Himmel',p:0},wiese:{name:'Wiese',p:20},nacht:{name:'Sternennacht',p:30},meer:{name:'Unter Wasser',p:30}};
 
-function freshState(){ const t={}; TOPICS.forEach(x=>t[x.id]={level:1,maxLevel:1,streak:0,wrong:0,tasks:0,first:0,second:0,failed:0,attempts:0,l3first:0,time:0});
-  return {v:1,name:'',pet:'',coins:0,xp:0,color:'gruen',owned:['gruen','himmel'],equip:{head:null,eyes:null,neck:null},bg:'himmel',topics:t,log:[],streak:0,bestStreak:0,started:Date.now(),lastSeen:Date.now()}; }
+function freshState(){ const t={}; TOPICS.forEach(x=>t[x.id]={level:1,maxLevel:1,streak:0,wrong:0,tasks:0,first:0,second:0,failed:0,attempts:0,l3first:0,time:0,pause:0,pauses:0});
+  return {v:1,name:'',pet:'',coins:0,xp:0,color:'gruen',owned:['gruen','himmel'],equip:{head:null,eyes:null,neck:null},bg:'himmel',topics:t,log:[],streak:0,bestStreak:0,run:{tid:null,count:0},recent:{},started:Date.now(),lastSeen:Date.now()}; }
 let S=freshState();
-function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.v===1){ S=Object.assign(freshState(),o); TOPICS.forEach(x=>{ S.topics[x.id]=Object.assign(freshState().topics[x.id],S.topics[x.id]||{}); }); } } }catch(e){} }
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.v===1){ S=Object.assign(freshState(),o); if(!S.run) S.run={tid:null,count:0}; if(!S.recent) S.recent={}; TOPICS.forEach(x=>{ S.topics[x.id]=Object.assign(freshState().topics[x.id],S.topics[x.id]||{}); }); } } }catch(e){} }
 function save(){ S.lastSeen=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 const stageOf = xp => { let s=0; STAGES.forEach((st,i)=>{ if(xp>=st.xp) s=i; }); return s; };
 function stars(t){ const st=S.topics[t]; let n=0; if(st.maxLevel>=2) n=1; if(st.maxLevel>=3) n=2; if(st.l3first>=5) n=3; return n; }
@@ -741,7 +750,7 @@ function renderHome(){
   else { $('#xpFill').style.width='100%'; $('#xpText').textContent='Höchste Stufe erreicht!'; }
   let h='';
   const tileOf = t=>{ const s=stars(t.id), tp=S.topics[t.id];
-    h+=`<button class="tile" style="--c:${t.c}" data-topic="${t.id}"><div class="ti" style="--tc:${t.c}">${tileIcon(t.id)}</div><b>${t.name}</b><span class="stars">${'★'.repeat(s)}<span class="off">${'★'.repeat(3-s)}</span></span><span class="lvl">Stufe ${tp.level} · ${tp.tasks} Aufgaben</span></button>`; };
+    h+=`<button class="tile${tp.pause>0?' paused':''}" style="--c:${t.c}" data-topic="${t.id}"><div class="ti" style="--tc:${t.c}">${tileIcon(t.id)}</div><b>${t.name}</b><span class="stars">${'★'.repeat(s)}<span class="off">${'★'.repeat(3-s)}</span></span><span class="lvl">${tp.pause>0?`⏸ Pause: noch ${tp.pause} ${tp.pause===1?'Aufgabe':'Aufgaben'} woanders`:(s===3?'gemeistert ✓ · ':'')+(tp.pause>0?'':`Stufe ${tp.level} · ${tp.tasks} Aufgaben`)}</span></button>`; };
   BASIC.forEach(tileOf);
   h+=`<button class="tile" style="--c:#2b2d42" data-topic="mix"><div class="ti" style="--tc:#e8b923">${svgCircle(4,[0,2],{r:24})}</div><b>Bunte Mischung</b><span class="lvl">Aufgaben aus allen Bereichen</span></button>`;
   TOPICS.filter(t=>t.special).forEach(tileOf);
@@ -764,12 +773,16 @@ function tileIcon(id){
 
 /* ---------- Üben ---------- */
 let mode=null, cur=null, lastText='';
-function startPractice(m){ mode=m; show('practice'); nextTask(); }
+function pauseMsg(tid){ const p=S.topics[tid].pause; return `<h3>${TOP[tid].name} macht Pause</h3><div class="creature-wrap">${creatureSVG({mood:'happy'})}</div><p>Du hast hier ganz viel geübt. Super!</p><p>Bearbeite jetzt <b>${p} ${p===1?'Aufgabe':'Aufgaben'}</b> in anderen Bereichen, dann geht es hier weiter.</p>`; }
+function startPractice(m){ if(m!=='mix' && S.topics[m].pause>0){ modal(pauseMsg(m)); return; } mode=m; S.run = (S.run.tid===m) ? S.run : {tid:(m==='mix'?null:m),count:0}; show('practice'); nextTask(); }
 function setTopicColor(tid){ const t=TOP[tid]; const el=$('#s-practice'); el.style.setProperty('--tc',t.c); el.style.setProperty('--tcl',t.cl); }
 function nextTask(){
-  const tid = mode==='mix' ? pick(BASIC).id : mode; const tp=S.topics[tid];
-  let task, tries=0; do{ task=GEN[tid](tp.level); tries++; }while(task.text===lastText && tries<8);
-  lastText=task.text;
+  if(mode!=='mix' && S.topics[mode].pause>0){ show('home'); renderHome(); modal(pauseMsg(mode)); return; }
+  const pool = BASIC.filter(t=>S.topics[t.id].pause===0);
+  const tid = mode==='mix' ? pick(pool.length?pool:BASIC).id : mode; const tp=S.topics[tid];
+  const rec = S.recent[tid] || (S.recent[tid]=[]);
+  let task, tries=0; do{ task=GEN[tid](tp.level); tries++; }while((task.text===lastText || rec.includes(task.text)) && tries<30);
+  lastText=task.text; rec.push(task.text); if(rec.length>20) rec.shift();
   cur={tid, task, attempts:0, answers:[], t0:Date.now(), done:false, sel:new Set(), tick:null};
   setTopicColor(tid);
   $('#prTitle').textContent = (mode==='mix'?'Bunte Mischung · ':'') + TOP[tid].name;
@@ -822,18 +835,28 @@ function attempt(r,str){
 function finish(res,msg){
   cur.done=true; const tp=S.topics[cur.tid], t=cur.task, L=tp.level, fb=$('#fb');
   tp.tasks++; tp.time += Math.min(Date.now()-cur.t0, 300000);
-  let gain=0, extra='';
-  if(res==='1'){ tp.first++; gain=L+1; tp.streak++; tp.wrong=0; S.streak++; if(L===3) tp.l3first++; }
+  let gain=0, extra=''; const mastered = stars(cur.tid)===3;
+  if(res==='1'){ tp.first++; gain=mastered?MASTER_COINS:L+1; tp.streak++; tp.wrong=0; S.streak++; if(L===3) tp.l3first++; }
   else if(res==='2'){ tp.second++; gain=1; tp.streak=0; tp.wrong=0; S.streak=0; }
   else { tp.failed++; tp.streak=0; tp.wrong++; S.streak=0; }
   S.bestStreak=Math.max(S.bestStreak,S.streak);
-  if(res==='1' && S.streak>0 && S.streak%5===0){ gain+=5; extra=`<br><span class="gain">Bonus: ${S.streak} richtig in Folge, +5 Münzen!</span>`; }
+  if(res==='1' && !mastered && S.streak>0 && S.streak%5===0){ gain+=5; extra=`<br><span class="gain">Bonus: ${S.streak} richtig in Folge, +5 Münzen!</span>`; }
   const oldStage=stageOf(S.xp); S.coins+=gain; S.xp+=gain; const newStage=stageOf(S.xp);
   S.log.push({t:Date.now(),topic:cur.tid,level:L,q:t.text,a:cur.answers.slice(),r:res});
   if(S.log.length>600) S.log=S.log.slice(-600);
   let lvlMsg='';
   if(tp.streak>=3 && tp.level<3){ tp.level++; tp.streak=0; tp.maxLevel=Math.max(tp.maxLevel,tp.level); lvlMsg=`<br><b>Stufe ${tp.level} freigeschaltet!</b> Die nächsten Aufgaben werden kniffliger.`; }
   if(tp.wrong>=2 && tp.level>1){ tp.level--; tp.wrong=0; lvlMsg=`<br>Wir üben jetzt ein paar Aufgaben auf Stufe ${tp.level}. Danach geht es wieder hoch.`; }
+  // Pausen der anderen Bereiche verkürzen
+  TOPICS.forEach(x=>{ if(x.id!==cur.tid && S.topics[x.id].pause>0) S.topics[x.id].pause--; });
+  // Aufgaben hintereinander im gleichen Bereich zählen (Bunte Mischung zählt nicht)
+  let runMsg='';
+  if(mode!=='mix'){ if(S.run.tid===cur.tid) S.run.count++; else S.run={tid:cur.tid,count:1};
+    const left=RUN_LIMIT-S.run.count;
+    if(left<=0){ tp.pause=PAUSE_OTHERS; tp.pauses++; S.run={tid:null,count:0}; runMsg=`<br><b>Dieser Bereich macht jetzt Pause.</b> Probiere einen anderen Bereich oder die Knobelaufgaben.`; }
+    else if(left<=3) runMsg=`<br><span class="small">Noch ${left} ${left===1?'Aufgabe':'Aufgaben'}, dann macht dieser Bereich eine Pause.</span>`; }
+  if(mastered && res==='1') extra+=`<br><span class="small">Diesen Bereich hast du gemeistert, deshalb gibt es hier nur noch ${MASTER_COINS} Münze. Andere Bereiche und die Knobelaufgaben bringen mehr.</span>`;
+  lvlMsg+=runMsg;
   save();
   if(res==='x'){ fb.className='fb bad show'; fb.innerHTML=`<h4>Diesmal leider nicht richtig.</h4>${msg?msg+'<br>':''}<div class="sol"><b>So geht es:</b><br>${t.sol}</div>${lvlMsg}`;
     if(t.type==='mc'){ const b=document.querySelectorAll('.mc button')[t.correct]; if(b) b.classList.add('right'); }
@@ -848,7 +871,7 @@ function finish(res,msg){
   if(newStage>oldStage){ confetti(); setTimeout(()=>modal(`<h3>${oldStage===0?'Dein Ei ist geschlüpft!':S.pet+' ist gewachsen!'}</h3><div class="creature-wrap">${creatureSVG({mood:'joy'})}</div><p><b>${STAGES[newStage].name}</b></p>${oldStage===0?'<p>Jetzt kannst du im Shop Zubehör für deinen Bruchling kaufen.</p>':''}`),500); }
 }
 $('#btnCheck').onclick=check;
-$('#btnNext').onclick=nextTask;
+$('#btnNext').onclick=()=>{ if(mode!=='mix' && S.topics[mode].pause>0){ show('home'); renderHome(); modal(pauseMsg(mode)); return; } nextTask(); };
 $('#btnBack').onclick=()=>{ show('home'); renderHome(); };
 $('#btnMerk').onclick=()=>{ const tid=cur?cur.tid:'begriffe'; modal(`<h3>Merkkarte: ${TOP[tid].name}</h3><table class="merk">${MERKF()[tid].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`); };
 
@@ -907,6 +930,7 @@ function reportText(){
   L.push(pad('Bereich',26)+lp('Aufg.',6)+lp('1.V.',6)+lp('2.V.',6)+lp('falsch',7)+lp('Stufe',6)+lp('max',5)+lp('Zeit',8));
   TOPICS.forEach(t=>{ const s=S.topics[t.id]; const nm=t.id==='gemischt'?'Unecht/gemischt':t.name; L.push(pad(nm.slice(0,25),26)+lp(s.tasks,6)+lp(s.first,6)+lp(s.second,6)+lp(s.failed,7)+lp(s.level,6)+lp(s.maxLevel,5)+lp(fmtMin(s.time),8)); });
   L.push(''); L.push('Stufe = aktuelle Schwierigkeitsstufe (1 bis 3), max = höchste erreichte Stufe');
+  L.push(`Pausen (zu viele Aufgaben hintereinander): ${TOPICS.filter(t=>S.topics[t.id].pauses>0).map(t=>t.name+' '+S.topics[t.id].pauses+'x').join(', ')||'keine'}`);
   L.push(''); L.push('AUFGABENPROTOKOLL (neueste zuletzt)'); L.push('-'.repeat(60));
   L.push('Ergebnis: R1 = beim 1. Versuch richtig, R2 = beim 2. Versuch richtig, X = nicht gelöst');
   S.log.forEach(e=>{ L.push(`${fmtDate(e.t)} | ${TOP[e.topic].name} | Stufe ${e.level} | ${e.r==='1'?'R1':e.r==='2'?'R2':'X '} | ${e.q} | Eingaben: ${e.a.join(' ; ')}`); });
