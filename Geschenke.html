@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Geschenke-Sortiermaschine</title>
+<style>
+:root{--bg1:#0f2742;--bg2:#1d4a6e;--red:#d62f3a;--cream:#fff8ec;--ink:#1b1b1b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--cream);background:linear-gradient(180deg,var(--bg1),var(--bg2));overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.screen{position:fixed;inset:0;display:none;z-index:1;flex-direction:column;align-items:center;justify-content:center;padding:2vh 2vw}
+.screen.active{display:flex}
+h1{font-size:clamp(26px,4.5vw,52px);margin:.2em 0 .4em;text-align:center;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+.card{background:rgba(255,248,236,.96);color:var(--ink);border-radius:20px;padding:20px 30px;max-width:780px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:clamp(15px,1.8vw,19px);max-height:86vh;overflow:auto}
+.card ul{padding-left:1.2em;margin:.4em 0 .8em}
+.card li{margin:.25em 0}
+button{font:inherit;cursor:pointer;border:none;border-radius:14px;padding:12px 22px;font-size:20px;font-weight:bold;background:var(--red);color:#fff;box-shadow:0 5px 0 #8e1d25}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #8e1d25}
+button.alt{background:#2a6f97;box-shadow:0 5px 0 #18445e}
+button.sel{background:#1f8a4c;box-shadow:0 5px 0 #11552e}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.namerow{display:flex;align-items:center;gap:10px;margin:8px 0}
+.namerow input{flex:1;font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:3px solid var(--pc);min-width:0}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--pc);flex:none}
+kbd{display:inline-block;background:#fff;color:#222;border-radius:6px;padding:0 8px;font-family:inherit;font-weight:bold;box-shadow:0 2px 0 #999;margin:0 2px;border:1px solid #ccc}
+
+/* Spiel */
+#game{justify-content:flex-start;padding:1.2vh 1vw}
+.topbar{display:flex;align-items:center;gap:12px;width:100%;justify-content:space-between;margin-bottom:1vh}
+#timer{font-size:clamp(22px,3.6vw,40px);font-weight:bold;background:rgba(0,0,0,.3);padding:4px 16px;border-radius:12px;min-width:110px;text-align:center}
+#timer.hurry{color:#ff6b6b;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.rule{display:flex;align-items:center;gap:12px;font-size:clamp(16px,2.4vw,30px);font-weight:bold;background:var(--cream);color:var(--ink);padding:6px 20px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.rule .vs{font-size:.6em;opacity:.55}
+.small{font-size:16px;padding:8px 14px}
+#lanes{display:flex;gap:1vw;width:100%;flex:1;min-height:0}
+.lane{flex:1;display:flex;flex-direction:column;background:rgba(255,255,255,.08);border:3px solid var(--pc);border-radius:18px;padding:8px;min-width:0;position:relative}
+.lane-head{display:flex;justify-content:space-between;align-items:center;font-size:clamp(16px,2.2vw,26px);font-weight:bold;gap:8px}
+.pname{color:var(--ink);background:var(--pc);padding:0 10px;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
+.score{background:rgba(0,0,0,.3);border-radius:8px;padding:0 10px}
+.house{height:27vh;display:flex;justify-content:center;margin:4px 0}
+.house svg{height:100%;width:auto;max-width:100%;overflow:visible}
+.belt{flex:1;position:relative;min-height:120px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.04) 0 14px,rgba(255,255,255,.09) 14px 28px);border-radius:12px;overflow:hidden}
+.chute{position:absolute;left:35%;width:30%;top:0;bottom:0;background:rgba(0,0,0,.15);border-left:2px dashed rgba(255,255,255,.25);border-right:2px dashed rgba(255,255,255,.25)}
+.bin{position:absolute;bottom:0;width:34%;height:46%;max-height:120px;background:#8b5a2b;border:3px solid #5c3a1a;border-bottom:none;border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;line-height:1.1;transition:background .15s}
+.bin.left{left:0}.bin.right{right:0}
+.bin .be{font-size:clamp(20px,3vw,34px)}
+.bin .bn{font-size:clamp(11px,1.5vw,18px);font-weight:bold;padding:0 4px}
+.bin.ok{background:#2e9e5b}.bin.bad{background:#c0392b}
+.gift{position:absolute;left:50%;transform:translateX(-50%);line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));z-index:2}
+.gift.gold::after{content:"✨";position:absolute;right:-.45em;top:-.35em;font-size:.5em}
+.gift.gold{animation:glow .35s infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 3px gold)}to{filter:drop-shadow(0 0 16px gold)}}
+.gift.fly{transition:left .22s ease-in,top .22s ease-in,transform .22s,opacity .22s}
+.gift.plop{transition:opacity .35s,transform .35s;opacity:0;transform:translateX(-50%) scale(1.7) rotate(25deg)}
+.btns{display:flex;gap:8px;margin-top:8px}
+.sbtn{flex:1;font-size:clamp(18px,2.5vw,28px);padding:10px 4px;background:var(--pc);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.float{position:absolute;left:50%;top:45%;transform:translateX(-50%);font-weight:bold;font-size:clamp(16px,2.4vw,28px);pointer-events:none;animation:floatUp 1.1s forwards;white-space:nowrap;text-shadow:0 2px 4px rgba(0,0,0,.7);z-index:4}
+@keyframes floatUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-70px)}}
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(15,39,66,.78);z-index:5;text-align:center;padding:20px}
+.overlay.show{display:flex}
+.overlay .big{font-size:clamp(50px,10vw,130px);font-weight:bold;animation:pop .4s}
+.overlay .mid{font-size:clamp(22px,3.6vw,44px);font-weight:bold;margin:.2em 0}
+.overlay .rulebig{font-size:clamp(26px,4.4vw,56px);font-weight:bold;background:var(--cream);color:var(--ink);border-radius:20px;padding:10px 30px;margin-top:12px;animation:pop .4s}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Lebkuchenhaus */
+.part{opacity:0;transform:scale(.4) translateY(-30px);transform-box:fill-box;transform-origin:center;transition:opacity .3s,transform .45s cubic-bezier(.3,1.7,.5,1)}
+.part.on{opacity:1;transform:none}
+.smoke circle{animation:smoke 2.4s infinite ease-out}
+.smoke circle:nth-child(2){animation-delay:.8s}.smoke circle:nth-child(3){animation-delay:1.6s}
+@keyframes smoke{from{opacity:.8;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
+
+/* Ergebnis */
+#podium{display:flex;gap:2vw;justify-content:center;align-items:flex-end;width:100%;flex-wrap:wrap}
+.pcard{background:rgba(255,248,236,.96);color:var(--ink);border-radius:18px;padding:12px 16px;text-align:center;border:5px solid var(--pc);min-width:220px;flex:0 1 300px}
+.pcard .title{font-size:clamp(18px,2.2vw,26px);font-weight:bold}
+.pcard .house{height:30vh}
+.pcard .pn{font-size:24px;font-weight:bold}
+.pcard .stat{font-size:15px;opacity:.8}
+.pcard.first{transform:scale(1.06);box-shadow:0 0 30px gold}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<section id="setup" class="screen active">
+  <h1>🎁 Die Geschenke-Sortiermaschine 🍪</h1>
+  <div class="card">
+    <p><b>Alarm in der Wichtel-Fabrik!</b> Die Geschenke kommen vom Band und müssen in die richtige Kiste. Für richtig sortierte Geschenke gibt es Lebkuchen-Bauteile. Wer hat nach <b>2 Minuten</b> das prächtigste Lebkuchenhaus?</p>
+    <ul>
+      <li>Geschenk mit deinen zwei Tasten nach <b>links</b> oder <b>rechts</b> sortieren (oder die Knöpfe antippen).</li>
+      <li>Achtung: Der <b>Chefwichtel ändert alle 20 Sekunden die Regel</b>.</li>
+      <li>✨ <b>Goldene Geschenke</b> bringen 3 Punkte, egal in welche Kiste.</li>
+      <li>Falsch sortiert? Dann nascht ein Wichtel an deinem Haus. 😬</li>
+    </ul>
+    <div class="row" style="margin-top:4px">Wie viele spielen mit?
+      <button class="alt" data-n="2" id="n2">2</button>
+      <button class="alt" data-n="3" id="n3">3</button>
+    </div>
+    <div id="names"></div>
+    <div class="row"><button id="startBtn">Los geht's! ▶</button></div>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="topbar">
+    <div id="timer">2:00</div>
+    <div class="rule"><span id="ruleL"></span><span class="vs">oder</span><span id="ruleR"></span></div>
+    <button id="mute" class="small alt">🔊</button>
+  </div>
+  <div id="lanes"></div>
+</section>
+
+<section id="result" class="screen">
+  <h1>🏆 Die große Lebkuchen-Ausstellung</h1>
+  <div id="podium"></div>
+  <div class="row">
+    <button id="againBtn">Nochmal! 🔁</button>
+    <button id="newBtn" class="alt">Andere Namen</button>
+  </div>
+</section>
+
+<div id="overlay" class="overlay"></div>
+
+<script>
+// ---------- Daten ----------
+const RULES = [
+  [{n:'Essbar',e:'😋',it:['🍪','🍎','🍫','🥕','🍬','🧁','🍩','🥨','🍊']},
+   {n:'Nicht essbar',e:'🙅',it:['🧦','🧸','⚽','🎸','📚','🧤','🔦','⏰','🎈']}],
+  [{n:'Hält warm',e:'🔥',it:['🧣','🧤','🧦','🧥','☕','🍵']},
+   {n:'Zum Spielen',e:'🎲',it:['🧸','⚽','🎲','🎮','🧩','🏀','🎯','🎳']}],
+  [{n:'Tiere',e:'🐾',it:['🐧','🦌','🦊','🐿️','🦉','🐇','🐱','🐶','🦔']},
+   {n:'Sachen',e:'📦',it:['⏰','🎺','🔦','✂️','🧲','📎','🔑','💡','🧽']}],
+  [{n:'Winter',e:'❄️',it:['⛄','🎄','🛷','⛸️','🧣','🎅','🌨️']},
+   {n:'Sommer',e:'☀️',it:['🏖️','🍉','👙','🍦','🌻','🏄','🕶️','🌴']}],
+  [{n:'Macht Krach',e:'📢',it:['🥁','🎺','🔔','📯','🎸','📣','⏰','🚂']},
+   {n:'Ganz leise',e:'🤫',it:['🧦','🧸','📚','🕯️','🧤','☁️','🐌','🌙']}],
+  [{n:'Kann fliegen',e:'🕊️',it:['✈️','🚁','🎈','🦉','🚀','🦋','🐝','🦆']},
+   {n:'Kann nicht fliegen',e:'🐢',it:['🐢','🚂','🧦','🍪','⛄','🐧','🚗','🏠']}]
+];
+const KEYS = [['a','s'],['g','h'],['k','l']];
+const COLORS = ['#ff8a8a','#7fe0c4','#ffd36e'];
+const ROUND = 120, RULE_TIME = 20, STEP = 2, NPARTS = 16;
+const SAYINGS = ['Der Chefwichtel hat schlecht geschlafen.','Kommando zurück! Ab sofort gilt:','Neue Regel, frisch aus der Wichtel-Kantine:','Der Chefwichtel hat seine Brille gefunden.','Achtung, Achtung! Durchsage:','Der Chefwichtel hat zu viel Kakao getrunken.'];
+const TITLES = ['👑 Oberwichtel','🥈 Zuckerguss-Profi','🥉 Lebkuchen-Lehrling'];
+
+let nPlayers = 2, names = ['','',''], state = null, muted = false;
+
+// ---------- Hilfen ----------
+const $ = s => document.querySelector(s);
+const ri = n => Math.floor(Math.random()*n);
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id)); }
+
+let AC = null;
+function tone(f,d,type='sine',when=0,vol=.12){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+when;
+    o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.02);
+  } catch(e){}
+}
+const sOk = () => tone(880,.12,'triangle');
+const sGold = () => { tone(660,.1,'triangle'); tone(880,.1,'triangle',.08); tone(1320,.18,'triangle',.16); };
+const sBad = () => tone(140,.25,'square',0,.08);
+const sRule = () => { tone(523,.15,'triangle'); tone(659,.15,'triangle',.15); tone(784,.25,'triangle',.3); };
+
+// ---------- Setup ----------
+function renderNames(){
+  $('#n2').classList.toggle('sel', nPlayers===2);
+  $('#n3').classList.toggle('sel', nPlayers===3);
+  let h='';
+  for (let i=0;i<nPlayers;i++){
+    h += `<div class="namerow" style="--pc:${COLORS[i]}"><span class="dot"></span>
+      <input id="name${i}" maxlength="14" placeholder="Name ${i+1}" value="${esc(names[i])}">
+      <span>Tasten <kbd>${KEYS[i][0].toUpperCase()}</kbd> ⬅ ➡ <kbd>${KEYS[i][1].toUpperCase()}</kbd></span></div>`;
+  }
+  $('#names').innerHTML = h;
+}
+$('#n2').onclick = () => { saveNames(); nPlayers=2; renderNames(); };
+$('#n3').onclick = () => { saveNames(); nPlayers=3; renderNames(); };
+function saveNames(){ for (let i=0;i<nPlayers;i++){ const el=$('#name'+i); if (el) names[i]=el.value.trim(); } }
+$('#startBtn').onclick = () => { saveNames(); startGame(); };
+$('#againBtn').onclick = startGame;
+$('#newBtn').onclick = () => { renderNames(); show('setup'); };
+$('#mute').onclick = () => { muted=!muted; $('#mute').textContent = muted?'🔇':'🔊'; };
+renderNames();
+
+// ---------- Lebkuchenhaus ----------
+function houseSVG(i){
+  const p = k => `id="h${i}p${k}" class="part"`;
+  return `<svg viewBox="0 0 210 180">
+  <path d="M40 92 L100 40 L160 92 L160 162 L40 162 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 6"/>
+  <g ${p(1)}><ellipse cx="100" cy="164" rx="98" ry="13" fill="#fff"/><ellipse cx="100" cy="162" rx="86" ry="8" fill="#e7f2fb"/></g>
+  <g ${p(9)}><rect x="128" y="44" width="18" height="34" fill="#a0522d" stroke="#6e3412" stroke-width="2"/><rect x="125" y="40" width="24" height="7" rx="2" fill="#fff"/></g>
+  <g ${p(15)}><g class="smoke"><circle cx="137" cy="30" r="6" fill="#ddd"/><circle cx="141" cy="22" r="7" fill="#ddd"/><circle cx="135" cy="14" r="8" fill="#ddd"/></g></g>
+  <g ${p(2)}><rect x="45" y="86" width="110" height="76" rx="3" fill="#c47a3a" stroke="#7a3e0e" stroke-width="3"/>
+     <path d="M45 120 h110 M45 140 h110" stroke="#a8622a" stroke-width="2"/></g>
+  <g ${p(3)}><polygon points="32,94 100,36 100,94" fill="#8b4513" stroke="#5c2c0b" stroke-width="3" stroke-linejoin="round"/></g>
+  <g ${p(4)}><polygon points="100,36 168,94 100,94" fill="#8b4513" stroke="#5c2c0b" stroke-width="3" stroke-linejoin="round"/></g>
+  <g ${p(8)}><path d="M32 94 L100 36 L168 94" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+     <g fill="#fff"><circle cx="50" cy="83" r="4"/><circle cx="68" cy="68" r="4"/><circle cx="86" cy="53" r="4"/><circle cx="114" cy="53" r="4"/><circle cx="132" cy="68" r="4"/><circle cx="150" cy="83" r="4"/></g></g>
+  <g ${p(10)}><circle cx="72" cy="78" r="7" fill="#e63946" stroke="#fff" stroke-width="2"/><path d="M68 74 l8 8" stroke="#fff" stroke-width="2"/></g>
+  <g ${p(11)}><circle cx="128" cy="78" r="7" fill="#2a9d8f" stroke="#fff" stroke-width="2"/><path d="M124 74 l8 8" stroke="#fff" stroke-width="2"/></g>
+  <g ${p(5)}><path d="M86 162 V132 a14 14 0 0 1 28 0 V162 Z" fill="#6b3410" stroke="#fff" stroke-width="3"/><circle cx="108" cy="148" r="2.5" fill="#ffd36e"/></g>
+  <g ${p(6)}><rect x="55" y="100" width="22" height="22" rx="3" fill="#ffe08a" stroke="#fff" stroke-width="3"/><path d="M66 100 v22 M55 111 h22" stroke="#fff" stroke-width="2"/></g>
+  <g ${p(7)}><rect x="123" y="100" width="22" height="22" rx="3" fill="#ffe08a" stroke="#fff" stroke-width="3"/><path d="M134 100 v22 M123 111 h22" stroke="#fff" stroke-width="2"/></g>
+  <g ${p(12)}><path d="M78 162 V134 q0 -9 -8 -9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M78 162 V134 q0 -9 -8 -9" fill="none" stroke="#e63946" stroke-width="5" stroke-dasharray="4 4" stroke-linecap="round"/></g>
+  <g ${p(13)}><path d="M122 162 V134 q0 -9 8 -9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M122 162 V134 q0 -9 8 -9" fill="none" stroke="#e63946" stroke-width="5" stroke-dasharray="4 4" stroke-linecap="round"/></g>
+  <g ${p(14)}><circle cx="185" cy="152" r="12" fill="#fff" stroke="#cfe3f2" stroke-width="2"/><circle cx="185" cy="132" r="9" fill="#fff" stroke="#cfe3f2" stroke-width="2"/>
+     <circle cx="182" cy="130" r="1.5" fill="#222"/><circle cx="188" cy="130" r="1.5" fill="#222"/><path d="M185 133 l7 2 l-7 1z" fill="#f4a261"/>
+     <rect x="177" y="119" width="16" height="5" fill="#222"/><rect x="180" y="110" width="10" height="10" fill="#222"/></g>
+  <g ${p(16)}><polygon points="100,14 104,25 116,25 106,32 110,44 100,36 90,44 94,32 84,25 96,25" fill="#ffd36e" stroke="#e0a800" stroke-width="2"/></g>
+  <g id="h${i}sp"></g>
+  </svg>`;
+}
+const SPRINKLE_COLORS = ['#e63946','#2a9d8f','#ffd36e','#fff','#7b61ff','#ff8fd1'];
+function updateHouse(L){
+  const units = Math.floor(L.score/STEP), parts = Math.min(NPARTS, units);
+  for (let k=1;k<=NPARTS;k++){ const el=document.getElementById(`h${L.i}p${k}`); if (el) el.classList.toggle('on', k<=parts); }
+  const extra = Math.min(40, Math.max(0, units-NPARTS));
+  let h='';
+  for (let k=0;k<extra;k++){
+    const x = 50 + (k*37)%100, y = 90 + (k*53)%34 + (k%2?36:0);
+    h += `<circle cx="${x}" cy="${y}" r="3" fill="${SPRINKLE_COLORS[k%SPRINKLE_COLORS.length]}" stroke="#7a3e0e" stroke-width=".8"/>`;
+  }
+  document.getElementById(`h${L.i}sp`).innerHTML = h;
+  if (parts < L.parts) floatText(L, '🧝 Ein Wichtel hat genascht!', '#ffb3b3', 70);
+  L.parts = parts;
+}
+
+// ---------- Spiel ----------
+function startGame(){
+  const seq = [];
+  for (let k=0;k<500;k++) seq.push({s:Math.random(), i:Math.random(), g:Math.random()});
+  const ruleOrder = shuffle(RULES.map((_,k)=>k));
+  state = { time:ROUND, epoch:-1, seq, ruleOrder, rule:null, running:false, paused:true, pauseLeft:0, last:0, lanes:[] };
+  let h='';
+  for (let i=0;i<nPlayers;i++){
+    const nm = names[i] || `Wichtel ${i+1}`;
+    state.lanes.push({ i, name:nm, score:0, parts:0, idx:0, gift:null, cool:.4, ok:0, bad:0, gold:0 });
+    h += `<div class="lane" id="lane${i}" style="--pc:${COLORS[i]}">
+      <div class="lane-head"><span class="pname">${esc(nm)}</span><span class="score" id="score${i}">0 🍪</span></div>
+      <div class="house">${houseSVG(i)}</div>
+      <div class="belt" id="belt${i}">
+        <div class="chute"></div>
+        <div class="bin left" id="bin${i}_0"><div class="be"></div><div class="bn"></div></div>
+        <div class="bin right" id="bin${i}_1"><div class="be"></div><div class="bn"></div></div>
+      </div>
+      <div class="btns">
+        <button class="sbtn" data-lane="${i}" data-side="0">⬅ <kbd>${KEYS[i][0].toUpperCase()}</kbd></button>
+        <button class="sbtn" data-lane="${i}" data-side="1"><kbd>${KEYS[i][1].toUpperCase()}</kbd> ➡</button>
+      </div></div>`;
+  }
+  $('#lanes').innerHTML = h;
+  document.querySelectorAll('.sbtn').forEach(b => b.addEventListener('pointerdown', e => {
+    e.preventDefault(); sortGift(state.lanes[+b.dataset.lane], +b.dataset.side);
+  }));
+  $('#timer').textContent = '2:00'; $('#timer').classList.remove('hurry');
+  show('game');
+  setRule(0, true);
+  countdown(() => { state.running=true; state.paused=false; state.last=performance.now(); requestAnimationFrame(loop); });
+}
+
+function countdown(cb){
+  const ov = $('#overlay'); const steps = ['3','2','1','Los! 🎁']; let k=0;
+  ov.classList.add('show');
+  const tick = () => {
+    if (k>=steps.length){ ov.classList.remove('show'); cb(); return; }
+    ov.innerHTML = `<div class="mid">Erste Regel:</div><div class="rulebig">⬅ ${ruleLabel(0)} &nbsp;|&nbsp; ${ruleLabel(1)} ➡</div><div class="big">${steps[k]}</div>`;
+    tone(k<3?440:880,.15,'triangle'); k++; setTimeout(tick, 800);
+  };
+  tick();
+}
+
+function ruleLabel(side){ const r = state.rule[side]; return `${r.e} ${r.n}`; }
+
+function setRule(epoch, silent){
+  state.epoch = epoch;
+  const base = RULES[state.ruleOrder[epoch % state.ruleOrder.length]];
+  state.rule = Math.random()<.5 ? [base[0],base[1]] : [base[1],base[0]];
+  $('#ruleL').textContent = '⬅ ' + ruleLabel(0);
+  $('#ruleR').textContent = ruleLabel(1) + ' ➡';
+  state.lanes.forEach(L => {
+    for (let s=0;s<2;s++){
+      const b = document.getElementById(`bin${L.i}_${s}`);
+      b.querySelector('.be').textContent = state.rule[s].e;
+      b.querySelector('.bn').textContent = state.rule[s].n;
+    }
+    if (L.gift){ L.gift.el.remove(); L.gift=null; }
+    L.cool = .3;
+  });
+  if (!silent){
+    sRule();
+    state.paused = true; state.pauseLeft = 2.2;
+    const ov = $('#overlay');
+    ov.innerHTML = `<div class="mid">📣 ${SAYINGS[ri(SAYINGS.length)]}</div><div class="rulebig">⬅ ${ruleLabel(0)} &nbsp;|&nbsp; ${ruleLabel(1)} ➡</div>`;
+    ov.classList.add('show');
+  }
+}
+
+function loop(t){
+  if (!state || !state.running) return;
+  const dt = Math.min(.05, (t-state.last)/1000); state.last = t;
+  if (state.paused){
+    state.pauseLeft -= dt;
+    if (state.pauseLeft<=0){ state.paused=false; $('#overlay').classList.remove('show'); }
+  } else {
+    state.time -= dt;
+    if (state.time<=0){ endGame(); return; }
+    const epoch = Math.floor((ROUND-state.time)/RULE_TIME);
+    if (epoch!==state.epoch){ setRule(epoch); }
+    else state.lanes.forEach(L => updateLane(L, dt));
+  }
+  const s = Math.max(0, Math.ceil(state.time));
+  $('#timer').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  $('#timer').classList.toggle('hurry', s<=10);
+  requestAnimationFrame(loop);
+}
+
+function fallTime(){ const p = (ROUND-state.time)/ROUND; return 3.3 - 1.7*p; }
+
+function updateLane(L, dt){
+  if (L.gift && L.gift.flying) return;
+  if (!L.gift){
+    L.cool -= dt;
+    if (L.cool<=0) spawn(L);
+    return;
+  }
+  L.gift.y += dt/fallTime();
+  if (L.gift.y>=1) miss(L); else placeGift(L);
+}
+
+function spawn(L){
+  const r = state.seq[L.idx % state.seq.length]; L.idx++;
+  const gold = r.g < .07;
+  const side = r.s < .5 ? 0 : 1;
+  const items = state.rule[side].it;
+  const item = gold ? '🎁' : items[Math.floor(r.i*items.length)];
+  const el = document.createElement('div');
+  el.className = 'gift' + (gold?' gold':'');
+  el.textContent = item;
+  const belt = document.getElementById('belt'+L.i);
+  belt.appendChild(el);
+  L.gift = { el, y:0, side, gold, flying:false };
+  placeGift(L);
+}
+
+function placeGift(L){
+  const belt = document.getElementById('belt'+L.i);
+  const W = belt.clientWidth, H = belt.clientHeight;
+  const gs = Math.max(28, Math.min(W*.26, H*.26, 72));
+  L.gift.gs = gs;
+  L.gift.el.style.fontSize = gs+'px';
+  L.gift.el.style.top = (L.gift.y*(H-gs-4))+'px';
+}
+
+function miss(L){
+  const g = L.gift; L.gift = null; L.cool = .35;
+  g.el.classList.add('plop'); setTimeout(()=>g.el.remove(), 380);
+  floatText(L, 'Plumps! Verpasst 🙈', '#cfe3ff');
+}
+
+function sortGift(L, side){
+  if (!state || !state.running || state.paused || !L || !L.gift || L.gift.flying) return;
+  const g = L.gift; g.flying = true;
+  const correct = g.gold || g.side===side;
+  const pts = g.gold ? 3 : (correct ? 1 : -1);
+  L.score = Math.max(0, L.score+pts);
+  if (g.gold){ L.gold++; L.ok++; sGold(); floatText(L, '+3 ✨ Gold!', '#ffe27a'); }
+  else if (correct){ L.ok++; sOk(); floatText(L, '+1', '#b6ffcf'); }
+  else { L.bad++; sBad(); floatText(L, 'Falsche Kiste! 😬', '#ffb3b3'); }
+  const bin = document.getElementById(`bin${L.i}_${side}`);
+  const cls = correct ? 'ok' : 'bad';
+  bin.classList.add(cls); setTimeout(()=>bin.classList.remove(cls), 250);
+  const belt = document.getElementById('belt'+L.i);
+  g.el.classList.add('fly');
+  g.el.style.left = side===0 ? '17%' : '83%';
+  g.el.style.top = (belt.clientHeight - bin.clientHeight*.55 - g.gs/2)+'px';
+  g.el.style.transform = 'translateX(-50%) scale(.6)';
+  g.el.style.opacity = '.2';
+  setTimeout(()=>g.el.remove(), 240);
+  L.gift = null; L.cool = .22;
+  $('#score'+L.i).textContent = L.score+' 🍪';
+  updateHouse(L);
+}
+
+function floatText(L, txt, color, top){
+  const lane = document.getElementById('lane'+L.i);
+  const f = document.createElement('div');
+  f.className = 'float'; f.textContent = txt; f.style.color = color;
+  if (top) f.style.top = top+'%';
+  lane.appendChild(f); setTimeout(()=>f.remove(), 1150);
+}
+
+document.addEventListener('keydown', e => {
+  if (!state || !state.running || e.repeat) return;
+  const k = e.key.toLowerCase();
+  for (let i=0;i<nPlayers;i++){
+    const s = KEYS[i].indexOf(k);
+    if (s>=0){ e.preventDefault(); sortGift(state.lanes[i], s); }
+  }
+});
+
+function endGame(){
+  state.running = false;
+  $('#overlay').classList.remove('show');
+  state.lanes.forEach(L => { if (L.gift){ L.gift.el.remove(); L.gift=null; } });
+  tone(523,.2,'triangle'); tone(659,.2,'triangle',.2); tone(784,.2,'triangle',.4); tone(1047,.4,'triangle',.6);
+  const ranked = state.lanes.slice().sort((a,b)=>b.score-a.score);
+  let place = 0, prev = null;
+  const pod = $('#podium'); pod.innerHTML = '';
+  ranked.forEach((L,k) => {
+    if (L.score!==prev){ place = k; prev = L.score; }
+    const c = document.createElement('div');
+    c.className = 'pcard' + (place===0?' first':'');
+    c.style.setProperty('--pc', COLORS[L.i]);
+    c.innerHTML = `<div class="title">${TITLES[place]}</div><div class="house"></div>
+      <div class="pn">${esc(L.name)}</div><div>${L.score} Lebkuchen-Punkte</div>
+      <div class="stat">✔ ${L.ok} richtig · ✨ ${L.gold} golden · 😬 ${L.bad} daneben</div>`;
+    c.querySelector('.house').appendChild(document.querySelector(`#lane${L.i} .house svg`));
+    pod.appendChild(c);
+  });
+  setTimeout(()=>show('result'), 400);
+}
+
+// ---------- Schnee ----------
+(function(){
+  const c=$('#snow'), x=c.getContext('2d'); let f=[];
+  function rs(){ c.width=innerWidth; c.height=innerHeight; }
+  addEventListener('resize', rs); rs();
+  for (let i=0;i<70;i++) f.push({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*3,s:.3+Math.random(),w:Math.random()*6});
+  (function d(){
+    x.clearRect(0,0,c.width,c.height); x.fillStyle='rgba(255,255,255,.75)';
+    for (const p of f){ p.y+=p.s; p.w+=.02; p.x+=Math.sin(p.w)*.4; if (p.y>c.height){p.y=-5;p.x=Math.random()*c.width;} x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); }
+    requestAnimationFrame(d);
+  })();
+})();
+</script>
+</body>
+</html>
