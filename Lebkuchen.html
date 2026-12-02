@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das große Lebkuchenhaus-Wettbauen</title>
+<style>
+:root{--bg1:#2a1a0e;--bg2:#5b3a1f;--red:#d62f3a;--green:#1f8a4c;--cream:#fff8ec;--ink:#1b1b1b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--cream);background:radial-gradient(ellipse at top,var(--bg2),var(--bg1));overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.screen{position:fixed;inset:0;display:none;z-index:1;flex-direction:column;align-items:center;justify-content:center;padding:2vh 2vw}
+.screen.active{display:flex}
+h1{font-size:clamp(26px,4.5vw,52px);margin:.2em 0 .4em;text-align:center;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+.card{background:rgba(255,248,236,.97);color:var(--ink);border-radius:22px;padding:20px 30px;max-width:780px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:clamp(15px,1.8vw,19px);max-height:86vh;overflow:auto}
+.card ul{padding-left:1.2em;margin:.4em 0 .8em}
+.card li{margin:.25em 0}
+button{font:inherit;cursor:pointer;border:none;border-radius:14px;padding:12px 22px;font-size:20px;font-weight:bold;background:var(--red);color:#fff;box-shadow:0 5px 0 #8e1d25}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #8e1d25}
+button.alt{background:#2a6f97;box-shadow:0 5px 0 #18445e}
+button.sel{background:var(--green);box-shadow:0 5px 0 #11552e}
+.small{font-size:16px;padding:8px 14px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.namerow{display:flex;align-items:center;gap:10px;margin:8px 0}
+.namerow input{flex:1;font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:3px solid var(--pc);min-width:0}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--pc);flex:none}
+kbd{display:inline-block;background:#fff;color:#222;border-radius:6px;padding:0 8px;font-family:inherit;font-weight:bold;box-shadow:0 2px 0 #999;border:1px solid #ccc}
+
+#game{justify-content:flex-start;padding:1.2vh 1vw}
+.topbar{display:flex;align-items:center;gap:12px;width:100%;justify-content:space-between;margin-bottom:1vh}
+#round{font-size:clamp(16px,2vw,22px);font-weight:bold;background:rgba(0,0,0,.3);padding:6px 14px;border-radius:12px;white-space:nowrap}
+#banner{flex:1;text-align:center;font-size:clamp(17px,2.4vw,28px);font-weight:bold;background:var(--cream);color:var(--ink);padding:6px 18px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#event{min-height:1.6em;text-align:center;font-size:clamp(16px,2.2vw,26px);font-weight:bold;color:#ffe27a;margin-bottom:.5vh}
+#event.pop{animation:pop .4s}
+#cols{display:flex;gap:1vw;width:100%;flex:1;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.06);border:3px solid rgba(255,255,255,.15);border-radius:18px;padding:6px;min-width:0;position:relative;transition:border-color .2s,background .2s}
+.col.active{border-color:var(--pc);background:rgba(255,255,255,.14);box-shadow:0 0 24px var(--pc)}
+.col-head{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:clamp(16px,2.2vw,26px);font-weight:bold;gap:8px}
+.pname{color:var(--ink);background:var(--pc);padding:0 10px;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:68%}
+.score{background:rgba(0,0,0,.3);border-radius:8px;padding:0 10px}
+.col svg{flex:1;width:100%;min-height:0}
+#dropBtn{width:100%;max-width:600px;margin-top:1vh;font-size:clamp(20px,2.8vw,30px)}
+.float{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-weight:bold;font-size:clamp(18px,2.6vw,30px);pointer-events:none;animation:floatUp 1.2s forwards;white-space:nowrap;text-shadow:0 2px 4px rgba(0,0,0,.7);z-index:4}
+@keyframes floatUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-70px)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.chunk{animation:crumble 1s forwards;transform-box:fill-box;transform-origin:center}
+@keyframes crumble{to{transform:translateY(260px) rotate(70deg);opacity:0}}
+.landed{animation:squish .25s}
+@keyframes squish{50%{transform:scaleY(.8)}}
+.smoke circle{animation:smoke 2.4s infinite ease-out}
+.smoke circle:nth-child(2){animation-delay:.8s}.smoke circle:nth-child(3){animation-delay:1.6s}
+@keyframes smoke{from{opacity:.8;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
+
+#podium{display:flex;gap:2vw;justify-content:center;align-items:flex-end;width:100%;flex-wrap:wrap}
+.pcard{background:rgba(255,248,236,.96);color:var(--ink);border-radius:18px;padding:12px 16px;text-align:center;border:5px solid var(--pc);min-width:220px;flex:0 1 300px}
+.pcard .title{font-size:clamp(16px,2vw,22px);font-weight:bold}
+.pcard svg{height:40vh;width:100%}
+.pcard .pn{font-size:24px;font-weight:bold}
+.pcard .stat{font-size:15px;opacity:.8}
+.pcard.first{transform:scale(1.05);box-shadow:0 0 30px gold}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<section id="setup" class="screen active">
+  <h1>🏠 Das große Lebkuchenhaus-Wettbauen 🍪</h1>
+  <div class="card">
+    <p>Die Wichtel-Bäckerei braucht neue Lebkuchenhäuser, und zwar <b>hohe</b> und <b>gerade</b>! Ihr baut abwechselnd: Eine Lebkuchenplatte schwingt hin und her, wer dran ist, lässt sie im richtigen Moment fallen.</p>
+    <ul>
+      <li>Drücken: <kbd>Leertaste</kbd> oder den großen Knopf antippen.</li>
+      <li>Was über den Rand hängt, <b>bricht ab</b>. Die nächste Platte wird also kleiner!</li>
+      <li>Ganz genau getroffen? Dann gibt es <b>✨ Perfekt-Bonus</b>.</li>
+      <li>Jedes Haus bekommt 8 Platten, ein Dach und zum Schluss den Stern.</li>
+      <li>Achtung, manchmal mischen sich Rudolph, eine Schnecke oder Krümel ein. 🦌🐌🧝</li>
+    </ul>
+    <div class="row" style="margin-top:4px">Wie viele spielen mit?
+      <button class="alt" id="n2">2</button><button class="alt" id="n3">3</button>
+    </div>
+    <div id="names"></div>
+    <div class="row"><button id="startBtn">Ofen an, los geht's! 🔥</button></div>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="topbar">
+    <div id="round">Platte 1/8</div>
+    <div id="banner"></div>
+    <button id="mute" class="small alt">🔊</button>
+  </div>
+  <div id="event"></div>
+  <div id="cols"></div>
+  <button id="dropBtn">⬇ Fallen lassen! <kbd>Leertaste</kbd></button>
+</section>
+
+<section id="result" class="screen">
+  <h1>🏆 Die Lebkuchenhaus-Prämierung</h1>
+  <div id="podium"></div>
+  <div class="row">
+    <button id="againBtn">Nochmal bauen! 🔁</button>
+    <button id="newBtn" class="alt">Andere Namen</button>
+  </div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const ri = n => Math.floor(Math.random()*n);
+const pick = a => a[ri(a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id)); }
+
+let AC=null, muted=false;
+function tone(f,d,type='sine',when=0,vol=.12){
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+when;
+    o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.02);
+  } catch(e){}
+}
+$('#mute').onclick = e => { e.stopPropagation(); muted=!muted; $('#mute').textContent = muted?'🔇':'🔊'; };
+
+// ---------- Konstanten ----------
+const COLORS = ['#ff8a8a','#7fe0c4','#ffd36e'];
+const W = 200, BASE_Y = 380, LH = 30, START_W = 130, WALLS = 8;
+const STEPS = WALLS + 2; // 8 Platten, Dach, Stern
+const CANDY = ['#e63946','#2a9d8f','#ffd36e','#7b61ff','#ff8fd1','#fff'];
+const EVENTS = [
+  {t:'🦌 Rudolph niest! Alles wird schneller!', sp:1.75},
+  {t:'🐌 Eine Schnecke hilft mit. Schöööön langsam …', sp:.5},
+  {t:'🌬️ Schneesturm! Die Platte schaukelt wild.', storm:true},
+  {t:'🙈 Krümel hält dir die Augen zu!', hide:true},
+  {t:'🍬 Zuckerrausch! Die Platte fliegt hin und her!', sp:2.1},
+];
+const GOOD = ['Lecker gestapelt!','Sauber!','Hält!','Schön gerade!','Nicht schlecht!'];
+const TITLES = ['👑 Schönstes Haus der Wichtelstadt','🥈 Fast genauso schön','🥉 Hauptsache, es steht!'];
+
+let nPlayers=2, names=['','',''], G=null;
+
+// ---------- Setup ----------
+function renderNames(){
+  $('#n2').classList.toggle('sel', nPlayers===2); $('#n3').classList.toggle('sel', nPlayers===3);
+  let h=''; for (let i=0;i<nPlayers;i++) h += `<div class="namerow" style="--pc:${COLORS[i]}"><span class="dot"></span><input id="name${i}" maxlength="14" placeholder="Name ${i+1}" value="${esc(names[i])}"></div>`;
+  $('#names').innerHTML = h;
+}
+function saveNames(){ for (let i=0;i<nPlayers;i++){ const el=$('#name'+i); if (el) names[i]=el.value.trim(); } }
+$('#n2').onclick = () => { saveNames(); nPlayers=2; renderNames(); };
+$('#n3').onclick = () => { saveNames(); nPlayers=3; renderNames(); };
+$('#startBtn').onclick = () => { saveNames(); startGame(); };
+$('#againBtn').onclick = startGame;
+$('#newBtn').onclick = () => { renderNames(); show('setup'); };
+renderNames();
+
+// ---------- Zeichnen ----------
+function baseSVG(i){
+  return `<svg viewBox="0 0 ${W} 420" preserveAspectRatio="xMidYMax meet" id="svg${i}">
+    <ellipse cx="100" cy="${BASE_Y+18}" rx="98" ry="16" fill="#fff"/>
+    <ellipse cx="100" cy="${BASE_Y+8}" rx="80" ry="9" fill="#c9d6e3"/>
+    <rect x="${(W-START_W)/2}" y="${BASE_Y-6}" width="${START_W}" height="8" rx="3" fill="#e8eef4" stroke="#9fb3c8"/>
+    <g id="stack${i}"></g><g id="fx${i}"></g><g id="mv${i}"></g>
+  </svg>`;
+}
+function layerSVG(L, k){
+  const y = BASE_Y - 6 - (k+1)*LH;
+  let s = `<g ${L.fresh?'class="landed" style="transform-box:fill-box;transform-origin:bottom"':''}>
+    <rect x="${L.x}" y="${y}" width="${L.w}" height="${LH}" rx="4" fill="${k%2?'#b8692f':'#c47a3a'}" stroke="#7a3e0e" stroke-width="2.5"/>
+    <path d="M${L.x+3} ${y+5} ${wave(L.x+3, L.x+L.w-3, y+5)}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (k===1 && L.w>34) s += `<path d="M${L.x+L.w/2-9} ${y+LH} v-17 a9 9 0 0 1 18 0 v17z" fill="#6b3410" stroke="#fff" stroke-width="2"/>`;
+  if (k>=3 && k%2===1 && L.w>40){
+    const wx = [L.x+L.w*.25-7, L.x+L.w*.75-7];
+    wx.forEach(x => s += `<rect x="${x}" y="${y+9}" width="14" height="14" rx="2" fill="#ffe08a" stroke="#fff" stroke-width="2"/>`);
+  }
+  const n = Math.max(1, Math.floor(L.w/26));
+  for (let c=0;c<n;c++){
+    const cx = L.x + (c+.5)*L.w/n, cy = y + 21 + ((c+k)%2)*3;
+    if (k===1 && Math.abs(cx-(L.x+L.w/2))<14) continue;
+    if (k>=3 && k%2===1 && L.w>40) continue;
+    s += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="${CANDY[(c+k)%CANDY.length]}" stroke="#fff" stroke-width="1"/>`;
+  }
+  if (L.perfect) s += `<text x="${L.x+L.w-4}" y="${y+12}" font-size="11" text-anchor="end">✨</text>`;
+  return s + '</g>';
+}
+function wave(x1,x2,y){ let d=''; for (let x=x1+6; x<=x2; x+=6) d += `Q${x-3} ${y+((x/6)%2?4:-1)} ${x} ${y} `; return d; }
+function roofSVG(R, topY){
+  const cx = R.x + R.w/2, h = Math.max(30, R.w*.55);
+  let s = `<g ${R.fresh?'class="landed" style="transform-box:fill-box;transform-origin:bottom"':''}>
+    ${R.w>45 ? `<rect x="${cx+R.w*.18}" y="${topY-h*.8}" width="12" height="${h*.6}" fill="#a0522d" stroke="#6e3412" stroke-width="2"/>
+    <g class="smoke"><circle cx="${cx+R.w*.18+6}" cy="${topY-h*.8-8}" r="5" fill="#ddd"/><circle cx="${cx+R.w*.18+9}" cy="${topY-h*.8-15}" r="6" fill="#ddd"/><circle cx="${cx+R.w*.18+4}" cy="${topY-h*.8-22}" r="7" fill="#ddd"/></g>` : ''}
+    <polygon points="${R.x-6},${topY} ${cx},${topY-h} ${R.x+R.w+6},${topY}" fill="#8b4513" stroke="#5c2c0b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M${R.x-6} ${topY} L${cx} ${topY-h} L${R.x+R.w+6} ${topY}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${cx-R.w*.15}" cy="${topY-h*.35}" r="4" fill="#e63946" stroke="#fff"/><circle cx="${cx+R.w*.12}" cy="${topY-h*.3}" r="4" fill="#2a9d8f" stroke="#fff"/></g>`;
+  return {s, tipY: topY-h, cx};
+}
+function starSVG(x,y,sz=13){
+  const p=[]; for (let k=0;k<10;k++){ const r=k%2?sz*.45:sz, a=-Math.PI/2+k*Math.PI/5; p.push(`${(x+r*Math.cos(a)).toFixed(1)},${(y+r*Math.sin(a)).toFixed(1)}`); }
+  return `<polygon points="${p.join(' ')}" fill="#ffd36e" stroke="#e0a800" stroke-width="2"/>`;
+}
+
+function renderStack(P){
+  let s = ''; P.layers.forEach((L,k)=> s += layerSVG(L,k));
+  const topY = BASE_Y - 6 - P.layers.length*LH;
+  if (P.roof){ const r = roofSVG(P.roof, topY); s += r.s; P.tip = r; }
+  if (P.star) s += P.star.ok ? starSVG(P.tip.cx, P.tip.tipY-10, 15) : starSVG(P.star.x, BASE_Y+12, 10);
+  document.getElementById('stack'+P.i).innerHTML = s;
+  P.layers.forEach(L=>L.fresh=false); if (P.roof) P.roof.fresh=false;
+}
+
+// ---------- Spiel ----------
+function startGame(){
+  G = { players:[], step:0, phase:'idle', mv:null, last:0, raf:null };
+  let h='';
+  for (let i=0;i<nPlayers;i++){
+    const nm = names[i] || `Wichtel ${i+1}`;
+    G.players.push({ i, name:nm, layers:[], roof:null, star:null, tip:null, score:0, perfects:0, misses:0 });
+    h += `<div class="col" id="col${i}" style="--pc:${COLORS[i]}"><div class="col-head"><span class="pname">${esc(nm)}</span><span class="score" id="score${i}">0 🍪</span></div>${baseSVG(i)}</div>`;
+  }
+  $('#cols').innerHTML = h;
+  show('game');
+  startTurn();
+  G.last = performance.now();
+  cancelAnimationFrame(G.raf); G.raf = requestAnimationFrame(loop);
+}
+
+function cur(){ return G.players[G.step % G.players.length]; }
+function level(){ return Math.floor(G.step / G.players.length); }
+function prevSurface(P){ return P.layers.length ? P.layers[P.layers.length-1] : {x:(W-START_W)/2, w:START_W}; }
+
+function startTurn(){
+  const P = cur(), lv = level();
+  document.querySelectorAll('.col').forEach(c=>c.classList.toggle('active', c.id==='col'+P.i));
+  const kind = lv<WALLS ? 'wall' : lv===WALLS ? 'roof' : 'star';
+  $('#round').textContent = kind==='wall' ? `Platte ${lv+1}/${WALLS}` : kind==='roof' ? 'Das Dach! 🏠' : 'Der Stern! ⭐';
+  $('#banner').textContent = `🧝 ${P.name} ist dran!`;
+  const w = kind==='star' ? 0 : prevSurface(P).w;
+  let ev = null;
+  if (lv>=1 && kind!=='star' && Math.random()<.3) ev = pick(EVENTS);
+  const ell = $('#event'); ell.textContent = ev ? ev.t : ''; ell.classList.remove('pop'); void ell.offsetWidth; if (ev){ ell.classList.add('pop'); tone(300,.15,'sawtooth',0,.05); }
+  const sp = (85 + lv*12) * (ev && ev.sp ? ev.sp : 1);
+  const minX = kind==='star' ? 25 : 0, maxX = kind==='star' ? W-25 : W-w;
+  G.mv = { kind, w, x: Math.random()<.5 ? minX : maxX, dir: Math.random()<.5?1:-1, sp, minX, maxX, ev, t:0, y:null, vy:0 };
+  G.phase = 'swing';
+}
+
+function hoverY(P){
+  const topY = BASE_Y - 6 - P.layers.length*LH;
+  if (G.mv.kind==='star') return Math.max(14, (P.tip ? P.tip.tipY : topY) - 70);
+  if (G.mv.kind==='roof') return Math.max(10, topY - 110);
+  return Math.max(8, topY - LH - 55);
+}
+
+function loop(t){
+  const dt = Math.min(.05, (t-G.last)/1000); G.last = t;
+  if (G.phase==='swing' || G.phase==='drop'){
+    const P = cur(), m = G.mv;
+    if (G.phase==='swing'){
+      m.t += dt;
+      let sp = m.sp; if (m.ev && m.ev.storm) sp *= 1 + .7*Math.sin(m.t*6);
+      m.x += m.dir*sp*dt;
+      if (m.x>m.maxX){ m.x=m.maxX; m.dir=-1; } if (m.x<m.minX){ m.x=m.minX; m.dir=1; }
+      m.y = hoverY(P) + (m.ev && m.ev.storm ? Math.sin(m.t*9)*5 : 0);
+    } else {
+      m.vy += 1600*dt; m.y += m.vy*dt;
+      if (m.y >= m.targetY){ m.y = m.targetY; land(); }
+    }
+    drawMoving(P);
+  }
+  G.raf = requestAnimationFrame(loop);
+}
+
+function drawMoving(P){
+  const m = G.mv, g = document.getElementById('mv'+P.i);
+  if (!m){ g.innerHTML=''; return; }
+  let op = 1;
+  if (m.ev && m.ev.hide && G.phase==='swing'){ const c=(m.minX+m.maxX)/2, half=(m.maxX-m.minX)*.28; if (Math.abs(m.x-c)<half) op = .05; }
+  let s = '';
+  if (m.kind==='wall') s = `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${LH}" rx="4" fill="#c47a3a" stroke="#7a3e0e" stroke-width="2.5" opacity="${op}"/><path d="M${m.x+3} ${m.y+5} ${wave(m.x+3,m.x+m.w-3,m.y+5)}" fill="none" stroke="#fff" stroke-width="3.5" opacity="${op}"/>`;
+  else if (m.kind==='roof'){ const h=Math.max(30,m.w*.55); s = `<polygon points="${m.x-6},${m.y+h} ${m.x+m.w/2},${m.y} ${m.x+m.w+6},${m.y+h}" fill="#8b4513" stroke="#5c2c0b" stroke-width="3" opacity="${op}"/>`; }
+  else s = `<g opacity="${op}">${starSVG(m.x, m.y, 14)}</g>`;
+  if (G.phase==='swing') s += `<line x1="${m.kind==='star'?m.x:m.x+m.w/2}" y1="0" x2="${m.kind==='star'?m.x:m.x+m.w/2}" y2="${m.y}" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="3 4" opacity="${op}"/>`;
+  g.innerHTML = s;
+}
+
+function drop(){
+  if (!G || G.phase!=='swing') return;
+  const P = cur(), m = G.mv;
+  G.phase = 'drop'; m.vy = 60;
+  const topY = BASE_Y - 6 - P.layers.length*LH;
+  if (m.kind==='wall') m.targetY = topY - LH;
+  else if (m.kind==='roof') m.targetY = topY - Math.max(30, m.w*.55);
+  else m.targetY = P.tip ? P.tip.tipY - 10 : topY;
+  tone(500,.08,'triangle');
+}
+
+function land(){
+  const P = cur(), m = G.mv;
+  G.phase = 'wait';
+  let pts = 0;
+  if (m.kind==='star'){
+    const ok = P.tip && Math.abs(m.x - P.tip.cx) < Math.max(10, P.roof.w*.18);
+    P.star = {ok, x:m.x};
+    if (ok){ pts = 15; floatText(P, '⭐ Stern sitzt! +15', '#ffe27a'); [523,659,784,1047].forEach((f,k)=>tone(f,.18,'triangle',k*.1)); }
+    else { P.misses++; floatText(P, 'Der Stern rutscht in den Schnee! 🙈', '#cfe3ff'); tone(400,.4,'sine'); tone(200,.4,'sine',.2); }
+  } else {
+    const prev = m.kind==='roof' ? prevSurface(P) : prevSurface(P);
+    let x = m.x, w = m.w;
+    const perfect = Math.abs(x - prev.x) < 3.5;
+    if (perfect) x = prev.x;
+    const lo = Math.max(x, prev.x), hi = Math.min(x+w, prev.x+prev.w), ov = hi - lo;
+    if (ov < 5){
+      P.misses++;
+      fallChunk(P, x, w, m.targetY, m.kind);
+      floatText(P, m.kind==='roof' ? 'Das Dach ist weg! Plumps! 🙈' : 'Plumps! Daneben 🙈', '#cfe3ff');
+      tone(180,.35,'square',0,.06);
+      if (m.kind==='roof'){ P.roof = {x:prev.x+prev.w*.3, w:prev.w*.4, fresh:true}; }
+    } else {
+      if (x < lo) fallChunk(P, x, lo-x, m.targetY, m.kind);
+      if (x+w > hi) fallChunk(P, hi, x+w-hi, m.targetY, m.kind);
+      const item = {x:lo, w:ov, perfect, fresh:true};
+      if (m.kind==='roof') P.roof = item; else P.layers.push(item);
+      pts = Math.round(ov / START_W * 10) + (perfect ? 5 : 0);
+      if (perfect){ P.perfects++; floatText(P, `✨ Perfekt! +${pts}`, '#ffe27a'); tone(880,.1,'triangle'); tone(1320,.18,'triangle',.08); }
+      else if (ov < prev.w*.5){ floatText(P, `Uiii, knapp! +${pts}`, '#ffd0a0'); tone(500,.12,'triangle'); }
+      else { floatText(P, `${pick(GOOD)} +${pts}`, '#b6ffcf'); tone(700,.12,'triangle'); }
+    }
+  }
+  P.score += pts;
+  document.getElementById('score'+P.i).textContent = P.score+' 🍪';
+  G.mv = null; drawMoving(P); renderStack(P);
+  setTimeout(() => {
+    G.step++;
+    if (G.step >= STEPS*G.players.length) endGame(); else startTurn();
+  }, 900);
+}
+
+function fallChunk(P, x, w, y, kind){
+  const fx = document.getElementById('fx'+P.i);
+  const el = document.createElementNS('http://www.w3.org/2000/svg','g');
+  el.setAttribute('class','chunk');
+  el.innerHTML = kind==='roof'
+    ? `<polygon points="${x},${y+30} ${x+w/2},${y} ${x+w},${y+30}" fill="#8b4513" stroke="#5c2c0b" stroke-width="2"/>`
+    : `<rect x="${x}" y="${y}" width="${w}" height="${LH}" rx="3" fill="#c47a3a" stroke="#7a3e0e" stroke-width="2"/>`;
+  fx.appendChild(el); setTimeout(()=>el.remove(), 1000);
+}
+
+function floatText(P, txt, color){
+  const col = document.getElementById('col'+P.i);
+  const f = document.createElement('div'); f.className='float'; f.textContent=txt; f.style.color=color;
+  col.appendChild(f); setTimeout(()=>f.remove(), 1250);
+}
+
+document.addEventListener('keydown', e => {
+  if (!$('#game').classList.contains('active')) return;
+  if (e.code==='Space' || e.key==='Enter'){ e.preventDefault(); if (!e.repeat) drop(); }
+});
+$('#dropBtn').addEventListener('pointerdown', e => { e.preventDefault(); drop(); });
+$('#cols').addEventListener('pointerdown', e => { e.preventDefault(); drop(); });
+
+function endGame(){
+  G.phase = 'idle';
+  document.querySelectorAll('.col').forEach(c=>c.classList.remove('active'));
+  $('#event').textContent = ''; $('#banner').textContent = '🎉 Fertig gebacken!';
+  setTimeout(() => {
+    [523,659,784,1047].forEach((f,k)=>tone(f,.25,'triangle',k*.15));
+    const ranked = G.players.slice().sort((a,b)=>b.score-a.score);
+    let place=0, prev=null; const pod = $('#podium'); pod.innerHTML='';
+    ranked.forEach((P,k) => {
+      if (P.score!==prev){ place=k; prev=P.score; }
+      const c = document.createElement('div'); c.className='pcard'+(place===0?' first':''); c.style.setProperty('--pc', COLORS[P.i]);
+      c.innerHTML = `<div class="title">${TITLES[place]}</div><div class="h"></div><div class="pn">${esc(P.name)}</div>
+        <div>${P.score} Lebkuchen-Punkte</div><div class="stat">✨ ${P.perfects}× perfekt · 🙈 ${P.misses}× daneben</div>`;
+      const svg = document.getElementById('svg'+P.i); document.getElementById('mv'+P.i).innerHTML='';
+      c.querySelector('.h').appendChild(svg);
+      pod.appendChild(c);
+    });
+    show('result');
+  }, 1200);
+}
+
+(function(){
+  const c=$('#snow'), x=c.getContext('2d'); let f=[];
+  function rs(){ c.width=innerWidth; c.height=innerHeight; }
+  addEventListener('resize', rs); rs();
+  for (let i=0;i<70;i++) f.push({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*3,s:.3+Math.random(),w:Math.random()*6});
+  (function d(){ x.clearRect(0,0,c.width,c.height); x.fillStyle='rgba(255,255,255,.7)';
+    for (const p of f){ p.y+=p.s; p.w+=.02; p.x+=Math.sin(p.w)*.4; if (p.y>c.height){p.y=-5;p.x=Math.random()*c.width;} x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); }
+    requestAnimationFrame(d); })();
+})();
+</script>
+</body>
+</html>
