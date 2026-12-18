@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skat lernen</title>
+<meta name="claude:search" content="Interaktiver Skat-Kurs in zehn Lektionen zum Selbstlernen. Erklärt Karten, Augen, Geben, Trumpf, Stiche, Null-Spiele, Spielwert, Reizen und Abrechnung mit Kartenbildern. Enthält Trainer zum Augenzählen, Stiche bestimmen, Spielwert rechnen und Reizwerte üben sowie Quizfragen.">
+<style>
+:root{--bg:#f4f1ea;--fg:#1f2a24;--muted:#5d6b63;--accent:#1d6b46;--accent2:#e3efe7;--panel:#fffdf8;--line:#d9d3c5;--ok:#1d7a46;--okbg:#e2f3e8;--bad:#b23a2b;--badbg:#f8e4e0;}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--bg:#121815;--fg:#e9ece8;--muted:#a3ada7;--accent:#55c48c;--accent2:#1d2a23;--panel:#19211d;--line:#2c3832;--ok:#6fd69c;--okbg:#17301f;--bad:#f08a7b;--badbg:#3a1d19;}}
+:root[data-theme=dark]{--bg:#121815;--fg:#e9ece8;--muted:#a3ada7;--accent:#55c48c;--accent2:#1d2a23;--panel:#19211d;--line:#2c3832;--ok:#6fd69c;--okbg:#17301f;--bad:#f08a7b;--badbg:#3a1d19;}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto}
+h1{font-size:1.15rem;margin:0}
+.prog{font-size:.85rem;color:var(--muted)}
+.bar{height:5px;background:var(--line);border-radius:3px;max-width:760px;margin:8px auto 8px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);transition:width .3s}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:760px;margin:0 auto;padding-bottom:2px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 11px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.done:not(.on){border-color:var(--accent);color:var(--accent)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+h2{font-size:1.4rem;margin:.2em 0 .5em}
+h3{font-size:1.05rem;margin:1.4em 0 .4em}
+.lead{color:var(--muted);margin-top:-.3em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.tip{background:var(--accent2);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:.95rem}
+.note{font-size:.9rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+th{color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+ol,ul{padding-left:1.3em}
+li{margin:.25em 0}
+.cards{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pc{width:42px;height:60px;border-radius:6px;background:#fff;border:1px solid #c9c3b6;box-shadow:0 1px 2px rgba(0,0,0,.15);color:#1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;user-select:none}
+.pc.red{color:#c0392b}
+.pc .r{font-weight:700;font-size:1rem}
+.pc .s{font-size:1.35rem;margin-top:3px}
+.pc.trump{outline:3px solid #e0a800;outline-offset:1px}
+.lbl{font-size:.75rem;color:var(--muted);text-align:center;margin-top:3px}
+.slot{display:flex;flex-direction:column;align-items:center}
+.stich{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+.stich .pc{width:56px;height:80px;cursor:pointer}
+.stich .pc .r{font-size:1.25rem}.stich .pc .s{font-size:1.8rem}
+.stich .pc.sel-ok{outline:3px solid var(--ok);outline-offset:2px}
+.stich .pc.sel-bad{outline:3px solid var(--bad);outline-offset:2px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:.95rem;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.answer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.inp{width:90px;padding:8px;font-size:1rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.fb{margin-top:10px;border-radius:8px;font-size:.95rem}
+.fb.ok{background:var(--okbg);color:var(--ok);padding:10px}
+.fb.bad{background:var(--badbg);color:var(--bad);padding:10px}
+.fb .ex{color:var(--fg);margin-top:4px}
+.score{font-size:.8rem;color:var(--muted);float:right}
+.ttl{font-weight:700;margin-bottom:4px}
+.q{margin:14px 0 18px}
+.q p{margin:0 0 6px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:.95rem;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.reiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;margin:8px 0}
+.reiz span{background:var(--panel);border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px 0;font-variant-numeric:tabular-nums;font-size:.9rem}
+.reiz span.nu{border-color:#a56bd6}
+.seat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin:10px 0}
+.seat div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:.9rem}
+.seat b{display:block}
+.foot{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px}
+.foot .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;gap:10px}
+.src{font-size:.8rem;color:var(--muted);margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>♣ Skat lernen</h1><span class="prog" id="prog"></span></div>
+  <div class="bar"><div id="barfill"></div></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div class="foot"><div class="in">
+  <button class="btn ghost" id="prev">← Zurück</button>
+  <button class="btn" id="next">Weiter →</button>
+</div></div>
+
+<script>
+/* ---------- Karten-Grundlagen ---------- */
+const SUITS={C:{sym:'♣',name:'Kreuz',red:false},S:{sym:'♠',name:'Pik',red:false},H:{sym:'♥',name:'Herz',red:true},D:{sym:'♦',name:'Karo',red:true}};
+const SO=['C','S','H','D'];
+const RANKS=['A','10','K','D','B','9','8','7'];
+const RN={A:'Ass','10':'Zehn',K:'König',D:'Dame',B:'Bube','9':'Neun','8':'Acht','7':'Sieben'};
+const AUGEN={A:11,'10':10,K:4,D:3,B:2,'9':0,'8':0,'7':0};
+const GRUND={C:12,S:11,H:10,D:9,grand:24};
+const REIZ=[18,20,22,23,24,27,30,33,35,36,40,44,45,46,48,50,54,55,59,60,63,66,70,72,77,80,81,84,88,90,96,99,100,108,110,117,120];
+const NULLW=[23,35,46,59];
+const JR={C:4,S:3,H:2,D:1};
+const TR={A:7,'10':6,K:5,D:4,'9':3,'8':2,'7':1};
+const PR={A:7,'10':6,K:5,D:4,'9':3,'8':2,'7':1};
+const NR={A:8,K:7,D:6,B:5,'10':4,'9':3,'8':2,'7':1};
+const c=(s,r)=>({s,r});
+const cname=x=>SUITS[x.s].name+'-'+RN[x.r];
+const rnd=n=>Math.floor(Math.random()*n);
+function deck(){const d=[];SO.forEach(s=>RANKS.forEach(r=>d.push(c(s,r))));return d;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function cardHTML(x,cls=''){const S=SUITS[x.s];return `<div class="pc ${S.red?'red':''} ${cls}" title="${cname(x)}" aria-label="${cname(x)}"><span class="r">${x.r}</span><span class="s">${S.sym}</span></div>`;}
+function row(cards,g){return `<div class="cards">${cards.map(x=>cardHTML(x,g&&isTrump(x,g)?'trump':'')).join('')}</div>`;}
+function gname(g){return g.type==='farbe'?SUITS[g.suit].name+'-Spiel':g.type==='grand'?'Grand':'Null-Spiel';}
+function isTrump(x,g){if(!g||g.type==='null')return false;if(x.r==='B')return true;return g.type==='farbe'&&x.s===g.suit;}
+function power(x,g,lead){
+  if(isTrump(x,g))return 100+(x.r==='B'?10+JR[x.s]:TR[x.r]);
+  if(lead==='T'||x.s!==lead)return -1;
+  return g.type==='null'?NR[x.r]:PR[x.r];
+}
+const leadOf=(x,g)=>isTrump(x,g)?'T':x.s;
+function winner(cards,g){const lead=leadOf(cards[0],g);let b=0,bp=-9;cards.forEach((x,i)=>{const p=power(x,g,lead);if(p>bp){bp=p;b=i;}});return b;}
+function sortCards(cards,g){return cards.slice().sort((a,b)=>{
+  const ka=isTrump(a,g)?[0,-power(a,g,'T')]:[1+SO.indexOf(a.s),-(g&&g.type==='null'?NR[a.r]:(a.r==='B'?8+JR[a.s]:PR[a.r]))];
+  const kb=isTrump(b,g)?[0,-power(b,g,'T')]:[1+SO.indexOf(b.s),-(g&&g.type==='null'?NR[b.r]:(b.r==='B'?8+JR[b.s]:PR[b.r]))];
+  return ka[0]-kb[0]||ka[1]-kb[1];});}
+function trumpSeq(g){const s=SO.map(x=>c(x,'B'));if(g.type==='farbe')['A','10','K','D','9','8','7'].forEach(r=>s.push(c(g.suit,r)));return s;}
+const has=(cards,x)=>cards.some(y=>y.s===x.s&&y.r===x.r);
+function spitzen(cards,g){const seq=trumpSeq(g);const mit=has(cards,seq[0]);let n=0;for(const x of seq){if(has(cards,x)===mit)n++;else break;}return {mit,n};}
+
+/* ---------- Speicher ---------- */
+const KEY='skat-lernen-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{done:[],cur:0};}catch(e){return {done:[],cur:0};}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+let state=load();
+
+/* ---------- Trainer ---------- */
+function scoreBox(){return {r:0,n:0,html(){return `<span class="score">Richtig ${this.r} von ${this.n}</span>`;}};}
+
+function trainerAugen(el){
+  const sc=scoreBox();let cards,answered;
+  function neu(){
+    cards=shuffle(deck()).slice(0,3+rnd(2));answered=false;
+    el.innerHTML=`${sc.html()}<div class="ttl">Trainer: Augen zählen</div><p>Wie viele Augen sind das zusammen?</p>${row(cards)}
+    <div class="answer"><input class="inp" type="number" inputmode="numeric" aria-label="Augen"><button class="btn chk">Prüfen</button><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    el.querySelector('.neu').onclick=neu;
+    el.querySelector('.chk').onclick=check;
+    el.querySelector('.inp').onkeydown=e=>{if(e.key==='Enter')check();};
+  }
+  function check(){
+    const v=parseInt(el.querySelector('.inp').value,10);if(isNaN(v))return;
+    const sum=cards.reduce((a,x)=>a+AUGEN[x.r],0);
+    const fb=el.querySelector('.fb');const ok=v===sum;
+    if(!answered){sc.n++;if(ok)sc.r++;answered=true;el.querySelector('.score').outerHTML=sc.html();}
+    fb.className='fb '+(ok?'ok':'bad');
+    fb.innerHTML=(ok?'Richtig!':'Leider nicht.')+`<div class="ex">${cards.map(x=>AUGEN[x.r]).join(' + ')} = <b>${sum} Augen</b></div>`;
+  }
+  neu();
+}
+
+function randGame(allowNull=true){const r=Math.random();if(allowNull&&r<0.15)return {type:'null'};if(r<0.35)return {type:'grand'};return {type:'farbe',suit:SO[rnd(4)]};}
+
+function trainerStich(el){
+  const sc=scoreBox();let cards,g,answered;
+  const pos=['Vorhand (spielt aus)','Mittelhand','Hinterhand'];
+  function neu(){
+    g=randGame();answered=false;
+    const d=shuffle(deck());
+    // Etwas Realismus: oft wird die ausgespielte Farbe bedient
+    cards=[d[0]];
+    for(let i=1;i<3;i++){
+      const lead=leadOf(cards[0],g);
+      let pick;
+      if(Math.random()<0.55){pick=d.find(x=>!has(cards,x)&&leadOf(x,g)===lead);}
+      if(!pick)pick=d.find(x=>!has(cards,x));
+      cards.push(pick);
+    }
+    el.innerHTML=`${sc.html()}<div class="ttl">Trainer: Wer gewinnt den Stich?</div>
+    <p>Gespielt wird <b>${gname(g)}</b>. Tippe auf die Karte, die den Stich gewinnt.</p>
+    <div class="stich">${cards.map((x,i)=>`<div class="slot" data-i="${i}">${cardHTML(x)}<div class="lbl">${pos[i]}</div></div>`).join('')}</div>
+    <div class="answer"><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    el.querySelector('.neu').onclick=neu;
+    el.querySelectorAll('.slot').forEach(s=>s.onclick=()=>pick(+s.dataset.i));
+  }
+  function pick(i){
+    const w=winner(cards,g);const ok=i===w;
+    el.querySelectorAll('.slot .pc').forEach(p=>p.classList.remove('sel-ok','sel-bad'));
+    el.querySelectorAll('.slot .pc')[w].classList.add('sel-ok');
+    if(!ok)el.querySelectorAll('.slot .pc')[i].classList.add('sel-bad');
+    if(!answered){sc.n++;if(ok)sc.r++;answered=true;el.querySelector('.score').outerHTML=sc.html();}
+    const anyTrump=cards.some(x=>isTrump(x,g));const lead=leadOf(cards[0],g);
+    let why;
+    if(anyTrump){why=`Im Stich liegt Trumpf. Der höchste Trumpf gewinnt, also <b>${cname(cards[w])}</b>.`;}
+    else{const ln=SUITS[lead].name;why=`Kein Trumpf im Stich. Es gewinnt die höchste Karte der ausgespielten Farbe (${ln}), also <b>${cname(cards[w])}</b>.`;
+      if(g.type==='null')why+=' Im Null-Spiel gilt die Reihenfolge A, K, D, B, 10, 9, 8, 7.';}
+    if(lead==='T'&&cards[0].r==='B'&&g.type!=='null')why+=' Achtung: Ein ausgespielter Bube gilt als Trumpf.';
+    const aug=cards.reduce((a,x)=>a+AUGEN[x.r],0);
+    if(g.type!=='null')why+=` Der Stich bringt ${aug} Augen.`;
+    const fb=el.querySelector('.fb');fb.className='fb '+(ok?'ok':'bad');
+    fb.innerHTML=(ok?'Richtig!':'Nicht ganz.')+`<div class="ex">${why}</div>`;
+  }
+  neu();
+}
+
+function trainerWert(el){
+  const sc=scoreBox();let all,g,hand,sch,answered,sp,stufen,wert;
+  function neu(){
+    g=Math.random()<0.25?{type:'grand'}:{type:'farbe',suit:SO[rnd(4)]};
+    const d=shuffle(deck());
+    // Blätter mit Spitzen etwas wahrscheinlicher machen
+    if(Math.random()<0.5){const kb=d.findIndex(x=>x.s==='C'&&x.r==='B');[d[0],d[kb]]=[d[kb],d[0]];}
+    all=d.slice(0,12);hand=Math.random()<0.3;sch=Math.random()<0.25;answered=false;
+    sp=spitzen(all,g);stufen=sp.n+1+(hand?1:0)+(sch?1:0);
+    const gw=g.type==='grand'?24:GRUND[g.suit];wert=gw*stufen;
+    el.innerHTML=`${sc.html()}<div class="ttl">Trainer: Spielwert berechnen</div>
+    <p>Gespielt wird <b>${gname(g)}${hand?' Hand':''}</b>, das Spiel wird gewonnen${sch?' und die Gegenpartei bleibt <b>Schneider</b>':''}. Wie hoch ist der Spielwert?</p>
+    <div class="note">Deine 10 Karten (Trümpfe gelb umrandet)</div>${row(sortCards(all.slice(0,10),g),g)}
+    <div class="note">Skat (zählt für die Spitzen mit)</div>${row(all.slice(10),g)}
+    <div class="answer"><input class="inp" type="number" inputmode="numeric" aria-label="Spielwert"><button class="btn chk">Prüfen</button><button class="btn ghost tip2">Tipp</button><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    el.querySelector('.neu').onclick=neu;
+    el.querySelector('.chk').onclick=check;
+    el.querySelector('.inp').onkeydown=e=>{if(e.key==='Enter')check();};
+    el.querySelector('.tip2').onclick=()=>{const fb=el.querySelector('.fb');fb.className='fb';fb.innerHTML=`<div class="tip">Grundwert ${gname(g)}: <b>${gw}</b>. Schau, ob der Kreuz-Bube in Hand oder Skat liegt, und zähle dann die Spitzen.</div>`;};
+  }
+  function check(){
+    const v=parseInt(el.querySelector('.inp').value,10);if(isNaN(v))return;
+    const ok=v===wert;const gw=g.type==='grand'?24:GRUND[g.suit];
+    if(!answered){sc.n++;if(ok)sc.r++;answered=true;el.querySelector('.score').outerHTML=sc.html();}
+    const parts=[`${sp.mit?'mit':'ohne'} ${sp.n}`,'Spiel 1'];if(hand)parts.push('Hand 1');if(sch)parts.push('Schneider 1');
+    const fb=el.querySelector('.fb');fb.className='fb '+(ok?'ok':'bad');
+    fb.innerHTML=(ok?'Richtig!':'Leider nicht.')+`<div class="ex">${parts.join(' + ')} = <b>${stufen} Stufen</b><br>${stufen} × ${gw} = <b>${wert}</b></div>`;
+  }
+  neu();
+}
+
+function trainerReiz(el){
+  const sc=scoreBox();let i,answered;
+  function neu(){
+    i=rnd(REIZ.length-6);answered=false;const right=REIZ[i+1];
+    const pool=new Set([right]);
+    const cand=[REIZ[i]+1,REIZ[i]+2,REIZ[i+2],REIZ[i+3],REIZ[i]+3].filter(x=>x!==right);
+    shuffle(cand);for(const x of cand){if(pool.size>=4)break;pool.add(x);}
+    const opts=shuffle([...pool]);
+    el.innerHTML=`${sc.html()}<div class="ttl">Trainer: Reizwerte</div><p>Gerade wurde <b>${REIZ[i]}</b> gesagt. Welcher Wert kommt als Nächstes?</p>
+    <div class="answer">${opts.map(o=>`<button class="opt" data-v="${o}" style="min-width:64px;text-align:center">${o}</button>`).join('')}</div>
+    <div class="answer"><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    el.querySelector('.neu').onclick=neu;
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const v=+b.dataset.v;const ok=v===right;
+      el.querySelectorAll('.opt').forEach(x=>{x.classList.remove('ok','bad');if(+x.dataset.v===right)x.classList.add('ok');});
+      if(!ok)b.classList.add('bad');
+      if(!answered){sc.n++;if(ok)sc.r++;answered=true;el.querySelector('.score').outerHTML=sc.html();}
+      const fb=el.querySelector('.fb');fb.className='fb '+(ok?'ok':'bad');
+      fb.innerHTML=(ok?'Richtig!':'Nicht ganz.')+`<div class="ex">Nach ${REIZ[i]} kommt <b>${right}</b>. ${whyReiz(right)}</div>`;
+    });
+  }
+  neu();
+}
+function whyReiz(v){
+  if(NULLW.includes(v))return `${v} ist ein Wert aus dem Null-Spiel.`;
+  const f=[];[[9,'Karo'],[10,'Herz'],[11,'Pik'],[12,'Kreuz'],[24,'Grand']].forEach(([g,n])=>{if(v%g===0&&v/g>=2)f.push(`${n} ${v/g}×${g}`);});
+  return f.length?`Möglich als ${f.join(', ')}.`:'';
+}
+
+/* ---------- Quiz ---------- */
+function quizHTML(qs){
+  return qs.map((q,qi)=>{const order=shuffle(q.o.map((_,i)=>i));
+    return `<div class="q" data-q="${qi}" data-a="${q.a}"><p>${qi+1}. ${q.q}</p><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${q.o[i]}</button>`).join('')}</div><div class="fb"></div></div>`;}).join('');
+}
+function bindQuiz(root,qs){
+  root.querySelectorAll('.q').forEach(qd=>{
+    const q=qs[+qd.dataset.q];
+    qd.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;const ok=i===q.a;
+      qd.querySelectorAll('.opt').forEach(x=>{x.classList.remove('ok','bad');if(+x.dataset.i===q.a)x.classList.add('ok');});
+      if(!ok)b.classList.add('bad');
+      const fb=qd.querySelector('.fb');fb.className='fb '+(ok?'ok':'bad');
+      fb.innerHTML=(ok?'Richtig!':'Nicht ganz.')+(q.w?`<div class="ex">${q.w}</div>`:'');
+    });
+  });
+}
+
+/* ---------- Lektionen ---------- */
+const Hspiel={type:'farbe',suit:'H'};
+const L=[
+{t:'Worum geht es?',h:()=>`
+<p class="lead">Ein Überblick in zwei Minuten.</p>
+<p>Skat spielen <b>drei Personen</b>. In jeder Runde spielt <b>eine Person allein</b> gegen die <b>beiden anderen</b>. Die beiden bilden zusammen die <b>Gegenpartei</b>. Wer allein spielt, wird jede Runde neu durch das <b>Reizen</b> bestimmt (Lektion 8).</p>
+<h3>Das Blatt</h3>
+<p>Gespielt wird mit <b>32 Karten</b> in vier Farben, jede Farbe hat acht Karten.</p>
+${SO.map(s=>row(RANKS.map(r=>c(s,r)))).join('')}
+<p class="note">Hier siehst du das französische Blatt. Beim deutschen Blatt heißen die Farben Eichel, Grün, Rot und Schellen. Der Bube heißt dort Unter, die Dame Ober.</p>
+<h3>Das Ziel</h3>
+<p>Wer einen Stich gewinnt, sammelt die Karten darin. Jede Karte hat einen Wert in <b>Augen</b>, insgesamt gibt es <b>120 Augen</b>. Die allein spielende Person (kurz <b>Alleinspieler*in</b>) gewinnt mit mindestens <b>61 Augen</b>. Der Gegenpartei reichen 60.</p>
+<div class="tip">Eine Ausnahme ist das <b>Null-Spiel</b>. Dort darf die allein spielende Person gar keinen Stich bekommen (Lektion 6).</div>`,
+q:[{q:'Mit wie vielen Karten wird Skat gespielt?',o:['32','36','52'],a:0,w:'Vier Farben mit je acht Karten.'},
+{q:'Wie viele Augen braucht Alleinspieler*in zum Gewinnen?',o:['60','61','90'],a:1,w:'Mehr als die Hälfte von 120, also mindestens 61.'},
+{q:'Gegen wen spielt Alleinspieler*in?',o:['Gegen eine Person','Gegen die beiden anderen zusammen','Jede Person spielt für sich'],a:1}]},
+
+{t:'Augen zählen',h:()=>`
+<p class="lead">Wie viel ist jede Karte wert?</p>
+<table><tr><th>Karte</th><th></th><th style="text-align:right">Augen</th></tr>
+${[['A','Ass'],['10','Zehn'],['K','König'],['D','Dame'],['B','Bube'],['9','9, 8, 7']].map(([r,n])=>`<tr><td>${n}</td><td>${cardHTML(c('H',r)).replace('class="pc','style="width:30px;height:42px" class="pc')}</td><td class="n">${AUGEN[r]}</td></tr>`).join('')}</table>
+<p>Pro Farbe sind das 11 + 10 + 4 + 3 + 2 = <b>30 Augen</b>, bei vier Farben also 120.</p>
+<div class="tip">Merksatz: <b>Ass und Zehn</b> bringen die meisten Augen. Man nennt sie auch <b>Volle</b>. Die Zehn steht deshalb in der Rangfolge direkt hinter dem Ass, noch vor dem König.</div>
+<div class="box" id="tr-augen"></div>`,
+init:()=>trainerAugen(document.getElementById('tr-augen')),
+q:[{q:'Wie viele Augen hat ein König?',o:['3','4','10'],a:1},
+{q:'Wie viele Augen bringt dieser Stich: Ass, Zehn, Bube?',o:['21','23','25'],a:1,w:'11 + 10 + 2 = 23'},
+{q:'Welche Karten zählen 0 Augen?',o:['9, 8, 7','Bube, 9, 8','Dame, 8, 7'],a:0}]},
+
+{t:'Geben & Sitzplätze',h:()=>`
+<p class="lead">Wer bekommt wann welche Karten?</p>
+<h3>Die Plätze</h3>
+<p>Die Plätze haben feste Namen. Gezählt wird im Uhrzeigersinn, beginnend links neben der gebenden Person.</p>
+<div class="seat"><div><b>Vorhand</b>links vom Geber, spielt die erste Karte aus</div><div><b>Mittelhand</b>als Zweites dran</div><div><b>Hinterhand</b>bei drei Personen die gebende Person</div></div>
+<h3>Das Geben</h3>
+<ol><li>Die gebende Person mischt, die Person rechts daneben hebt ab.</li>
+<li>Jede Person bekommt <b>3 Karten</b>.</li>
+<li><b>2 Karten</b> kommen verdeckt in die Mitte. Das ist der <b>Skat</b>.</li>
+<li>Jede Person bekommt <b>4 Karten</b>.</li>
+<li>Jede Person bekommt noch einmal <b>3 Karten</b>.</li></ol>
+<p>Am Ende hat jede Person <b>10 Karten</b>, im Skat liegen 2. Nach jeder Runde wechselt das Geben eine Person weiter nach links.</p>
+<div class="tip">Zu viert setzt die gebende Person die Runde aus. Hinterhand ist dann die Person rechts vom Geber.</div>`,
+q:[{q:'Wer spielt die erste Karte aus?',o:['Vorhand','Mittelhand','Hinterhand'],a:0},
+{q:'Wie viele Karten liegen im Skat?',o:['2','3','4'],a:0},
+{q:'In welcher Reihenfolge wird gegeben?',o:['3 – Skat – 4 – 3','4 – 4 – Skat – 2','3 – 3 – 4 – Skat'],a:0}]},
+
+{t:'Trumpf & Rangfolge',h:()=>`
+<p class="lead">Welche Karte sticht welche?</p>
+<p>Trumpf sind besonders starke Karten. Sie schlagen jede andere Karte. Welche Karten Trumpf sind, legt Alleinspieler*in mit der <b>Spielart</b> fest.</p>
+<h3>Farbspiel</h3>
+<p>Alle <b>vier Buben</b> plus die sieben Karten der gewählten Farbe sind Trumpf, zusammen <b>11 Trümpfe</b>. Beispiel Herz-Spiel, vom höchsten zum niedrigsten:</p>
+${row(trumpSeq(Hspiel),Hspiel)}
+<div class="tip">Die Buben stehen immer ganz oben, in fester Reihenfolge: <b>Kreuz, Pik, Herz, Karo</b>. Im Farbspiel gehören sie zum Trumpf. Ein Pik-Bube ist im Herz-Spiel also Trumpf und keine Pik-Karte.</div>
+<h3>Grand</h3>
+<p>Beim Grand sind <b>nur die vier Buben</b> Trumpf.</p>
+${row(SO.map(s=>c(s,'B')),{type:'grand'})}
+<h3>Die anderen Farben</h3>
+<p>Karten, die nicht Trumpf sind, haben diese Reihenfolge. Beachte, dass die <b>Zehn über dem König</b> steht.</p>
+${row(['A','10','K','D','9','8','7'].map(r=>c('S',r)))}`,
+q:[{q:'Herz-Spiel: Ist der Pik-Bube Trumpf?',o:['Ja','Nein, er gehört zu Pik'],a:0,w:'Buben sind im Farbspiel immer Trumpf.'},
+{q:'Welche Karte ist höher, wenn Pik nicht Trumpf ist?',o:['Pik-König','Pik-Zehn'],a:1},
+{q:'Wie viele Trümpfe gibt es im Grand?',o:['4','7','11'],a:0},
+{q:'Welcher Bube ist der höchste?',o:['Herz-Bube','Kreuz-Bube','Karo-Bube'],a:1}]},
+
+{t:'Stiche spielen',h:()=>`
+<p class="lead">So läuft eine Runde ab.</p>
+<ol><li><b>Vorhand</b> spielt die erste Karte aus.</li>
+<li>Die anderen legen reihum je eine Karte dazu. Drei Karten bilden einen <b>Stich</b>.</li>
+<li><b>Bedienpflicht</b>: Wer die ausgespielte Farbe hat, muss sie zugeben. Wurde Trumpf ausgespielt, muss Trumpf kommen. Ein ausgespielter Bube zählt dabei als Trumpf.</li>
+<li>Wer nicht bedienen kann, darf <b>stechen</b> (Trumpf legen) oder eine beliebige Karte <b>abwerfen</b>.</li>
+<li>Den Stich gewinnt der <b>höchste Trumpf</b>. Liegt kein Trumpf, gewinnt die <b>höchste Karte der ausgespielten Farbe</b>.</li>
+<li>Wer den Stich gewinnt, spielt die nächste Karte aus. Nach 10 Stichen ist die Runde vorbei.</li></ol>
+<div class="tip">Eine höhere Karte in einer <b>anderen</b> Farbe gewinnt nie. Wird Karo-7 ausgespielt und jemand wirft Pik-Ass ab, gewinnt trotzdem Karo, solange niemand sticht.</div>
+<div class="box" id="tr-stich"></div>`,
+init:()=>trainerStich(document.getElementById('tr-stich')),
+q:[{q:'Herz-Spiel. Pik wird ausgespielt, du hast Pik auf der Hand. Darfst du mit dem Herz-Buben stechen?',o:['Ja','Nein, du musst Pik zugeben'],a:1,w:'Bedienpflicht geht vor. Der Herz-Bube ist Trumpf und keine Pik-Karte.'},
+{q:'Kreuz-Spiel. Der Karo-Bube wird ausgespielt. Was musst du zugeben?',o:['Karo','Trumpf (Kreuz oder Bube)','Was du willst'],a:1,w:'Ein Bube ist Trumpf, also muss Trumpf bedient werden.'},
+{q:'Wer spielt nach einem Stich als Nächstes aus?',o:['Immer Vorhand','Wer den Stich gewonnen hat','Die Person links'],a:1}]},
+
+{t:'Null-Spiele',h:()=>`
+<p class="lead">Die Spielart mit umgekehrtem Ziel.</p>
+<p>Im Null-Spiel gibt es <b>keinen Trumpf</b>. Alleinspieler*in gewinnt nur, wenn sie oder er <b>keinen einzigen Stich</b> bekommt. Augen spielen keine Rolle.</p>
+<h3>Andere Reihenfolge</h3>
+<p>Der Bube rutscht zurück in seine Farbe, die Zehn steht an ihrem natürlichen Platz:</p>
+${row(['A','K','D','B','10','9','8','7'].map(r=>c('D',r)))}
+<h3>Feste Werte</h3>
+<table><tr><th>Spiel</th><th style="text-align:right">Wert</th></tr>
+<tr><td>Null</td><td class="n">23</td></tr><tr><td>Null Hand</td><td class="n">35</td></tr>
+<tr><td>Null ouvert</td><td class="n">46</td></tr><tr><td>Null ouvert Hand</td><td class="n">59</td></tr></table>
+<p><b>Hand</b> heißt, der Skat bleibt liegen. <b>Ouvert</b> heißt, Alleinspieler*in legt alle Karten offen auf den Tisch.</p>
+<div class="tip">Gut für Null sind Blätter mit vielen <b>niedrigen Karten</b> (7, 8, 9) und ohne hohe Einzelkarten.</div>`,
+q:[{q:'Was ist im Null-Spiel Trumpf?',o:['Die Buben','Nichts','Die gewählte Farbe'],a:1},
+{q:'Welche Karte ist im Null-Spiel höher?',o:['Bube','Zehn'],a:0,w:'Reihenfolge A, K, D, B, 10, 9, 8, 7.'},
+{q:'Was ist ein Null ouvert Hand wert?',o:['46','59','23'],a:1}]},
+
+{t:'Spielwert berechnen',h:()=>`
+<p class="lead">Das Herzstück fürs Reizen.</p>
+<p>Bei Farbspiel und Grand gilt <b>Spielwert = Grundwert × Stufen</b>.</p>
+<h3>Grundwerte</h3>
+<table><tr><th>Spiel</th><th style="text-align:right">Grundwert</th></tr>
+<tr><td>Karo ♦</td><td class="n">9</td></tr><tr><td>Herz ♥</td><td class="n">10</td></tr><tr><td>Pik ♠</td><td class="n">11</td></tr><tr><td>Kreuz ♣</td><td class="n">12</td></tr><tr><td>Grand</td><td class="n">24</td></tr></table>
+<h3>Spitzen</h3>
+<p>Gezählt wird, wie viele <b>höchste Trümpfe ohne Lücke</b> du hast, beginnend beim Kreuz-Buben. Die Karten im Skat zählen mit.</p>
+<ul><li>Hast du den Kreuz-Buben, spielst du <b>„mit“</b>. Zähle, wie viele Trümpfe von oben du lückenlos hast.</li>
+<li>Fehlt der Kreuz-Bube, spielst du <b>„ohne“</b>. Zähle, wie viele Trümpfe von oben dir lückenlos fehlen.</li></ul>
+<div class="box"><b>Beispiel 1</b>: Kreuz-Bube und Pik-Bube, kein Herz-Bube, Pik-Spiel.
+${row([c('C','B'),c('S','B'),c('D','B'),c('S','A'),c('S','K')],{type:'farbe',suit:'S'})}
+„mit 2“ + 1 für das Spiel = 3 Stufen. 3 × 11 = <b>33</b>.</div>
+<div class="box"><b>Beispiel 2</b>: Kein Kreuz-, Pik- oder Herz-Bube, aber der Karo-Bube, Herz-Spiel.
+${row([c('D','B'),c('H','A'),c('H','10'),c('H','9')],Hspiel)}
+„ohne 3“ + 1 für das Spiel = 4 Stufen. 4 × 10 = <b>40</b>.</div>
+<h3>Weitere Stufen (je +1)</h3>
+<ul><li><b>Hand</b>: ohne Aufnehmen des Skats gespielt</li>
+<li><b>Schneider</b>: Gegenpartei hat höchstens 30 Augen</li>
+<li><b>Schneider angesagt</b> (nur bei Hand)</li>
+<li><b>Schwarz</b>: Gegenpartei bekommt keinen Stich</li>
+<li><b>Schwarz angesagt</b> (nur bei Hand)</li>
+<li><b>Ouvert</b>: offen gespielt, setzt Schwarz angesagt voraus</li></ul>
+<div class="box" id="tr-wert"></div>`,
+init:()=>trainerWert(document.getElementById('tr-wert')),
+q:[{q:'Was ist der Grundwert von Kreuz?',o:['9','11','12'],a:2},
+{q:'Du hast alle vier Buben und spielst Grand. Spielwert ohne weitere Stufen?',o:['96','120','48'],a:1,w:'mit 4 + Spiel 1 = 5 Stufen. 5 × 24 = 120.'},
+{q:'Der Kreuz-Bube liegt im Skat. Zählt er für die Spitzen?',o:['Ja','Nein'],a:0}]},
+
+{t:'Reizen',h:()=>`
+<p class="lead">Wer spielt allein, und welches Spiel?</p>
+<p>Beim Reizen bieten die Personen mit Zahlen. Wer am höchsten reizt, wird Alleinspieler*in. Es darf nur so hoch gereizt werden, wie das geplante Spiel am Ende <b>wert</b> ist.</p>
+<h3>Die Reizwerte</h3>
+<p>Gesagt werden nur Zahlen, die als Spielwert möglich sind. Die lila umrandeten stammen aus dem Null-Spiel.</p>
+<div class="reiz">${REIZ.map(v=>`<span class="${NULLW.includes(v)?'nu':''}">${v}</span>`).join('')}</div>
+<p class="note">Die ersten Werte solltest du auswendig kennen: 18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40 …</p>
+<h3>Ablauf</h3>
+<ol><li><b>Mittelhand</b> sagt Werte zu <b>Vorhand</b>, beginnend mit 18. Vorhand antwortet „ja“ (hält mit) oder „passe“.</li>
+<li>Sagt Mittelhand keinen höheren Wert mehr, passt Mittelhand.</li>
+<li>Danach reizt <b>Hinterhand</b> gegen die Person, die übrig ist, und zwar ab dem zuletzt gehaltenen Wert.</li>
+<li>Wer zuletzt übrig bleibt, wird Alleinspieler*in.</li>
+<li>Alleinspieler*in darf den <b>Skat aufnehmen</b> und dann zwei beliebige Karten verdeckt <b>drücken</b>. Die Augen darin zählen für Alleinspieler*in. Wer den Skat liegen lässt, spielt <b>Hand</b>.</li>
+<li>Dann wird das Spiel <b>angesagt</b>, zum Beispiel „Pik“ oder „Grand Hand“.</li></ol>
+<div class="tip">Wollen alle drei nicht spielen, wird nicht gespielt und neu gegeben. Viele Runden spielen stattdessen <b>Ramsch</b>, das gehört aber nicht zur offiziellen Skatordnung.</div>
+<div class="box" id="tr-reiz"></div>`,
+init:()=>trainerReiz(document.getElementById('tr-reiz')),
+q:[{q:'Wer sagt beim Reizen zuerst Werte an?',o:['Vorhand','Mittelhand','Hinterhand'],a:1},
+{q:'Welcher Wert ist der niedrigste Reizwert?',o:['10','18','20'],a:1},
+{q:'Dein Herz-Spiel ist „mit 1“ wert. Bis wohin darfst du höchstens reizen?',o:['18','20','22'],a:1,w:'mit 1 + Spiel 1 = 2 Stufen. 2 × 10 = 20.'},
+{q:'Was bedeutet „drücken“?',o:['Zwei Karten verdeckt ablegen','Den Skat liegen lassen','Höher reizen'],a:0}]},
+
+{t:'Gewinnen & Abrechnung',h:()=>`
+<p class="lead">Wer hat gewonnen, und wie viel zählt es?</p>
+<h3>Gewonnen oder verloren?</h3>
+<ul><li>Farbspiel und Grand: gewonnen mit <b>61 Augen oder mehr</b>. Mit genau 60 ist das Spiel verloren.</li>
+<li>Null-Spiel: gewonnen, wenn Alleinspieler*in <b>keinen Stich</b> bekommt.</li>
+<li>Das Spiel muss mindestens den <b>Reizwert</b> erreichen. Sonst ist es <b>überreizt</b> und verloren, auch bei genug Augen.</li></ul>
+<h3>Punkte aufschreiben</h3>
+<ul><li>Gewonnen: Der Spielwert wird als <b>Plus</b> aufgeschrieben.</li>
+<li>Verloren: Der Spielwert wird <b>doppelt als Minus</b> aufgeschrieben.</li></ul>
+<div class="box"><b>Beispiel überreizt</b>: Gereizt bis 36. Gespielt wird Herz „mit 1“, also 2 × 10 = 20. Das reicht nicht. Gewertet wird das kleinste Vielfache von 10, das 36 erreicht, also 40. Abgezogen werden 2 × 40 = <b>−80</b>.</div>
+<div class="tip">Schneider und Schwarz gelten auch umgekehrt. Holt Alleinspieler*in höchstens 30 Augen, ist sie oder er selbst Schneider, und das erhöht den Verlust.</div>
+<p class="note">In manchen Hausrunden werden verlorene Handspiele nur einfach abgezogen. Nach der offiziellen Skatordnung zählt jedes verlorene Spiel doppelt.</p>
+<h3>Ablauf auf einen Blick</h3>
+<ol><li>Geben</li><li>Reizen</li><li>Skat aufnehmen und drücken oder Hand spielen</li><li>Spiel ansagen</li><li>10 Stiche spielen</li><li>Augen zählen und Punkte aufschreiben</li></ol>`,
+q:[{q:'Alleinspieler*in hat genau 60 Augen. Ergebnis?',o:['Gewonnen','Verloren','Unentschieden'],a:1},
+{q:'Ein Spiel im Wert 33 wird verloren. Wie viele Minuspunkte?',o:['−33','−66','−50'],a:1},
+{q:'Wann bleibt die Gegenpartei Schneider?',o:['Mit höchstens 30 Augen','Ohne Stich','Mit weniger als 60 Augen'],a:0}]},
+
+{t:'Abschlussquiz',final:true,h:()=>`
+<p class="lead">Gemischte Fragen aus allen Lektionen. Bei jedem Öffnen neu zusammengestellt.</p>`}
+];
+
+/* ---------- Rendering ---------- */
+const main=document.getElementById('main');
+function renderNav(){
+  document.getElementById('nav').innerHTML=L.map((l,i)=>`<button class="chip ${i===state.cur?'on':''} ${state.done.includes(i)?'done':''}" data-i="${i}">${state.done.includes(i)?'✓ ':''}${i+1}. ${l.t}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  const on=document.querySelector('.chip.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  const d=state.done.length;
+  document.getElementById('prog').textContent=`${d} von ${L.length} erledigt`;
+  document.getElementById('barfill').style.width=(100*d/L.length)+'%';
+}
+function render(){
+  const l=L[state.cur];
+  let qs=l.q;
+  if(l.final){qs=shuffle(L.filter(x=>x.q).flatMap(x=>x.q)).slice(0,10);}
+  main.innerHTML=`<h2>${state.cur+1}. ${l.t}</h2>${l.h()}${qs?`<h3>${l.final?'Fragen':'Kurz-Quiz'}</h3><div id="quiz">${quizHTML(qs)}</div>`:''}
+  ${l.final?'<div class="box" id="tr-mix"></div>':''}
+  <p class="src">Regelgrundlage: Internationale Skatordnung (ISkO), Deutscher Skatverband, Fassung 2018.</p>`;
+  if(l.init)l.init();
+  if(l.final){const el=document.getElementById('tr-mix');[trainerAugen,trainerStich,trainerWert,trainerReiz][rnd(4)](el);}
+  if(qs)bindQuiz(document.getElementById('quiz'),qs);
+  document.getElementById('prev').disabled=state.cur===0;
+  document.getElementById('prev').style.visibility=state.cur===0?'hidden':'visible';
+  document.getElementById('next').textContent=state.cur===L.length-1?'Abschließen ✓':'Weiter →';
+  renderNav();window.scrollTo(0,0);save();
+}
+function go(i){state.cur=Math.max(0,Math.min(L.length-1,i));render();}
+document.getElementById('prev').onclick=()=>go(state.cur-1);
+document.getElementById('next').onclick=()=>{if(!state.done.includes(state.cur))state.done.push(state.cur);
+  if(state.cur<L.length-1)go(state.cur+1);else{renderNav();save();main.insertAdjacentHTML('beforeend','<div class="fb ok">Geschafft! Jetzt hilft nur noch eins: echte Runden spielen.</div>');window.scrollTo(0,document.body.scrollHeight);}};
+render();
+</script>
+</body>
+</html>
