@@ -342,13 +342,13 @@ function zugBedienen(el){
   const posN=['Vorhand','Mittelhand','Hinterhand'];
   function neu(){
     g=randGame();st={};
-    const d=shuffle(deck());trick=d.slice(0,1+rnd(2));hand=sortCards(d.slice(3,13),g);
+    const d=shuffle(deck());trick=d.slice(0,1+rnd(2));hand=sortCards(d.slice(3,13),{type:'null'});
     el.innerHTML=`${sc.html()}<div class="ttl">Dein Zug: Welche Karte darfst du legen?</div>
     <p>Gespielt wird <b>${gtext(g)}</b>. Tippe eine Karte an, die du nach den Regeln legen darfst.</p>
     <div class="stich">${trick.map((x,i)=>`<div class="slot">${cardHTML(x)}<div class="lbl">${posN[i]}</div></div>`).join('')}<div class="slot"><div class="pc back" style="opacity:.35"></div><div class="lbl">Du</div></div></div>
     <div class="hand"></div>
     <div class="answer"><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
-    const h=el.querySelector('.hand');handGrid(h,hand,g.type==='null'?'':(x=>isTrump(x,g)?'trump':''));
+    const h=el.querySelector('.hand');handGrid(h,hand);
     h.querySelectorAll('.pc').forEach(p=>p.onclick=()=>pick(+p.dataset.i));
     el.querySelector('.neu').onclick=neu;
   }
