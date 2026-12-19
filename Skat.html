@@ -4,76 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skat lernen</title>
-<meta name="claude:search" content="Interaktiver Skat-Kurs in zehn Lektionen zum Selbstlernen. Erklärt Karten, Augen, Geben, Trumpf, Stiche, Null-Spiele, Spielwert, Reizen und Abrechnung mit Kartenbildern. Enthält Trainer zum Augenzählen, Stiche bestimmen, Spielwert rechnen und Reizwerte üben sowie Quizfragen.">
+<meta name="claude:search" content="Interaktiver Skat-Kurs in zehn Lektionen zum Selbstlernen mit Probespiel gegen zwei Computer-Gegner. Erklärt Karten, Augen, Geben, Trumpf, Stiche, Null-Spiele, Spielwert, Reizen und Abrechnung mit Kartenbildern. Enthält kleine Spielzüge zum Üben, Trainer und Quizfragen sowie ein vollständiges Skatspiel mit Reizen, Skat, Drücken und Punkteliste.">
 <style>
-:root{--bg:#f4f1ea;--fg:#1f2a24;--muted:#5d6b63;--accent:#1d6b46;--accent2:#e3efe7;--panel:#fffdf8;--line:#d9d3c5;--ok:#1d7a46;--okbg:#e2f3e8;--bad:#b23a2b;--badbg:#f8e4e0;}
-@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--bg:#121815;--fg:#e9ece8;--muted:#a3ada7;--accent:#55c48c;--accent2:#1d2a23;--panel:#19211d;--line:#2c3832;--ok:#6fd69c;--okbg:#17301f;--bad:#f08a7b;--badbg:#3a1d19;}}
-:root[data-theme=dark]{--bg:#121815;--fg:#e9ece8;--muted:#a3ada7;--accent:#55c48c;--accent2:#1d2a23;--panel:#19211d;--line:#2c3832;--ok:#6fd69c;--okbg:#17301f;--bad:#f08a7b;--badbg:#3a1d19;}
+:root{--bg:#f4f1ea;--fg:#1f2a24;--muted:#5d6b63;--accent:#1d6b46;--accent2:#e3efe7;--panel:#fffdf8;--line:#d9d3c5;--ok:#1d7a46;--okbg:#e2f3e8;--bad:#b23a2b;--badbg:#f8e4e0;--felt:#1f5c3f;}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--bg:#121815;--fg:#e9ece8;--muted:#a3ada7;--accent:#55c48c;--accent2:#1d2a23;--panel:#19211d;--line:#2c3832;--ok:#6fd69c;--okbg:#17301f;--bad:#f08a7b;--badbg:#3a1d19;--felt:#173f2c;}}
+:root[data-theme=dark]{--bg:#121815;--fg:#e9ece8;--muted:#a3ada7;--accent:#55c48c;--accent2:#1d2a23;--panel:#19211d;--line:#2c3832;--ok:#6fd69c;--okbg:#17301f;--bad:#f08a7b;--badbg:#3a1d19;--felt:#173f2c;}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;font-size:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;font-size:16px;overflow-x:clip}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 8px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto}
 h1{font-size:1.15rem;margin:0}
 .prog{font-size:.85rem;color:var(--muted)}
-.bar{height:5px;background:var(--line);border-radius:3px;max-width:760px;margin:8px auto 8px;overflow:hidden}
+.bar{height:5px;background:var(--line);border-radius:3px;max-width:760px;margin:8px auto;overflow:hidden}
 .bar>div{height:100%;background:var(--accent);transition:width .3s}
 nav{display:flex;gap:6px;overflow-x:auto;max-width:760px;margin:0 auto;padding-bottom:2px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 11px;font-size:.85rem;cursor:pointer}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chip.done:not(.on){border-color:var(--accent);color:var(--accent)}
+.chip.play:not(.on){background:var(--felt);color:#fff;border-color:var(--felt)}
 main{max-width:760px;margin:0 auto;padding:16px 14px 90px}
 h2{font-size:1.4rem;margin:.2em 0 .5em}
 h3{font-size:1.05rem;margin:1.4em 0 .4em}
 .lead{color:var(--muted);margin-top:-.3em}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.box.zug{border-color:var(--accent);border-width:2px}
 .tip{background:var(--accent2);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:.95rem}
 .note{font-size:.9rem;color:var(--muted)}
 table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
 td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
 th{color:var(--muted);font-weight:600}
-td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n{font-weight:600}
 ol,ul{padding-left:1.3em}
 li{margin:.25em 0}
 .cards{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.pc{width:42px;height:60px;border-radius:6px;background:#fff;border:1px solid #c9c3b6;box-shadow:0 1px 2px rgba(0,0,0,.15);color:#1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;user-select:none}
+.pc{width:42px;height:60px;border-radius:6px;background:#fff;border:1px solid #c9c3b6;box-shadow:0 1px 2px rgba(0,0,0,.15);color:#1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;user-select:none;-webkit-user-select:none}
 .pc.red{color:#c0392b}
 .pc .r{font-weight:700;font-size:1rem}
 .pc .s{font-size:1.35rem;margin-top:3px}
 .pc.trump{outline:3px solid #e0a800;outline-offset:1px}
+.pc.back{background:repeating-linear-gradient(45deg,#1d6b46 0 5px,#2b8a5c 5px 10px);border-color:#14492f}
 .lbl{font-size:.75rem;color:var(--muted);text-align:center;margin-top:3px}
 .slot{display:flex;flex-direction:column;align-items:center}
 .stich{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
-.stich .pc{width:56px;height:80px;cursor:pointer}
-.stich .pc .r{font-size:1.25rem}.stich .pc .s{font-size:1.8rem}
-.stich .pc.sel-ok{outline:3px solid var(--ok);outline-offset:2px}
-.stich .pc.sel-bad{outline:3px solid var(--bad);outline-offset:2px}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:.95rem;cursor:pointer}
+.big .pc,.stich .pc{width:56px;height:80px;cursor:pointer}
+.big .pc .r,.stich .pc .r{font-size:1.25rem}.big .pc .s,.stich .pc .s{font-size:1.8rem}
+.sel-ok{outline:3px solid var(--ok)!important;outline-offset:2px}
+.sel-bad{outline:3px solid var(--bad)!important;outline-offset:2px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:.95rem;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.4;cursor:default}
 .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .answer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.inp{width:90px;padding:8px;font-size:1rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.inp{width:90px;padding:8px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-height:44px}
 .fb{margin-top:10px;border-radius:8px;font-size:.95rem}
 .fb.ok{background:var(--okbg);color:var(--ok);padding:10px}
 .fb.bad{background:var(--badbg);color:var(--bad);padding:10px}
+.fb.info{background:var(--accent2);padding:10px}
 .fb .ex{color:var(--fg);margin-top:4px}
 .score{font-size:.8rem;color:var(--muted);float:right}
 .ttl{font-weight:700;margin-bottom:4px}
 .q{margin:14px 0 18px}
 .q p{margin:0 0 6px;font-weight:600}
 .opts{display:flex;flex-direction:column;gap:6px}
-.opt{text-align:left;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:.95rem;cursor:pointer}
+.opt{text-align:left;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:.95rem;cursor:pointer;min-height:44px}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}
 .opt.bad{border-color:var(--bad);background:var(--badbg)}
 .reiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;margin:8px 0}
 .reiz span{background:var(--panel);border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px 0;font-variant-numeric:tabular-nums;font-size:.9rem}
 .reiz span.nu{border-color:#a56bd6}
-.seat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin:10px 0}
+.seat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:10px 0}
 .seat div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:.9rem}
 .seat b{display:block}
+.hand{display:grid;margin:12px auto 4px;padding-top:14px}
+.hand .pc{width:46px;height:66px;transition:transform .15s,opacity .15s;cursor:pointer;justify-content:flex-start;align-items:flex-start;padding:5px 0 0 5px}
+.hand .pc .r{font-size:1rem;width:16px;text-align:center}.hand .pc .s{font-size:1.1rem;width:16px;text-align:center;margin-top:2px}
+.hand .pc.trump{outline:0;box-shadow:inset 0 5px 0 #e0a800,0 1px 2px rgba(0,0,0,.2)}
+.hand .pc.dim{filter:grayscale(1) brightness(.72)}
+.hand .pc.up{transform:translateY(-14px)}
 .foot{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px}
 .foot .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;gap:10px}
 .src{font-size:.8rem;color:var(--muted);margin-top:30px}
+/* Probespiel */
+.felt{background:var(--felt);color:#eef5f0;border-radius:16px;padding:12px;margin:10px 0}
+.opps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opp{background:rgba(255,255,255,.08);border-radius:10px;padding:8px;font-size:.85rem}
+.opp b{font-size:.95rem}
+.opp .minis{display:flex;margin-top:5px}
+.opp .minis .pc{width:14px;height:20px;margin-right:-5px;box-shadow:none}
+.badge{display:inline-block;background:#e0a800;color:#1a1a1a;border-radius:4px;padding:0 5px;font-size:.72rem;font-weight:700;margin-left:4px}
+.info{font-size:.85rem;margin:8px 0;opacity:.95}
+.tablec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;min-height:130px;margin-top:6px}
+.tablec .slot .pc{width:52px;height:74px}
+.tablec .slot .pc .r{font-size:1.15rem}.tablec .slot .pc .s{font-size:1.6rem}
+.tablec .lbl{color:#cfe3d7}
+.tablec .empty{width:52px;height:74px;border:1px dashed rgba(255,255,255,.3);border-radius:6px}
+.msg{min-height:1.5em;margin:10px 0 6px;font-size:.95rem}
+.msg.bad{color:var(--bad)}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin:12px 0;min-height:44px}
+.chk input{width:20px;height:20px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--muted)}
+#pslog{font-size:.85rem;color:var(--muted);max-height:240px;overflow:auto}
 </style>
 </head>
 <body>
@@ -89,27 +124,33 @@ li{margin:.25em 0}
 </div></div>
 
 <script>
-/* ---------- Karten-Grundlagen ---------- */
+{
+/* ================= Karten-Grundlagen ================= */
 const SUITS={C:{sym:'♣',name:'Kreuz',red:false},S:{sym:'♠',name:'Pik',red:false},H:{sym:'♥',name:'Herz',red:true},D:{sym:'♦',name:'Karo',red:true}};
 const SO=['C','S','H','D'];
 const RANKS=['A','10','K','D','B','9','8','7'];
 const RN={A:'Ass','10':'Zehn',K:'König',D:'Dame',B:'Bube','9':'Neun','8':'Acht','7':'Sieben'};
 const AUGEN={A:11,'10':10,K:4,D:3,B:2,'9':0,'8':0,'7':0};
-const GRUND={C:12,S:11,H:10,D:9,grand:24};
-const REIZ=[18,20,22,23,24,27,30,33,35,36,40,44,45,46,48,50,54,55,59,60,63,66,70,72,77,80,81,84,88,90,96,99,100,108,110,117,120];
+const GRUND={C:12,S:11,H:10,D:9};
+const REIZ=[18,20,22,23,24,27,30,33,35,36,40,44,45,46,48,50,54,55,59,60,63,66,70,72,77,80,81,84,88,90,96,99,100,108,110,117,120,121,126,130,132,135,140,143,144,150,153,154,156,160,162,165,168,170,171,176,180,187,192,198,204,216,240,264];
 const NULLW=[23,35,46,59];
 const JR={C:4,S:3,H:2,D:1};
 const TR={A:7,'10':6,K:5,D:4,'9':3,'8':2,'7':1};
 const PR={A:7,'10':6,K:5,D:4,'9':3,'8':2,'7':1};
 const NR={A:8,K:7,D:6,B:5,'10':4,'9':3,'8':2,'7':1};
 const c=(s,r)=>({s,r});
+const same=(a,b)=>a.s===b.s&&a.r===b.r;
+const has=(cards,x)=>cards.some(y=>same(x,y));
 const cname=x=>SUITS[x.s].name+'-'+RN[x.r];
 const rnd=n=>Math.floor(Math.random()*n);
+const sumA=cards=>cards.reduce((a,x)=>a+AUGEN[x.r],0);
+const $=id=>document.getElementById(id);
 function deck(){const d=[];SO.forEach(s=>RANKS.forEach(r=>d.push(c(s,r))));return d;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
-function cardHTML(x,cls=''){const S=SUITS[x.s];return `<div class="pc ${S.red?'red':''} ${cls}" title="${cname(x)}" aria-label="${cname(x)}"><span class="r">${x.r}</span><span class="s">${S.sym}</span></div>`;}
+function cardHTML(x,cls='',attr=''){const S=SUITS[x.s];return `<div class="pc ${S.red?'red':''} ${cls}" ${attr} title="${cname(x)}" aria-label="${cname(x)}"><span class="r">${x.r}</span><span class="s">${S.sym}</span></div>`;}
+const backHTML=()=>'<div class="pc back"></div>';
 function row(cards,g){return `<div class="cards">${cards.map(x=>cardHTML(x,g&&isTrump(x,g)?'trump':'')).join('')}</div>`;}
-function gname(g){return g.type==='farbe'?SUITS[g.suit].name+'-Spiel':g.type==='grand'?'Grand':'Null-Spiel';}
+function gname(g){if(g.type==='farbe')return SUITS[g.suit].name;if(g.type==='grand')return 'Grand';return 'Null'+(g.ouvert?' ouvert':'');}
 function isTrump(x,g){if(!g||g.type==='null')return false;if(x.r==='B')return true;return g.type==='farbe'&&x.s===g.suit;}
 function power(x,g,lead){
   if(isTrump(x,g))return 100+(x.r==='B'?10+JR[x.s]:TR[x.r]);
@@ -118,126 +159,125 @@ function power(x,g,lead){
 }
 const leadOf=(x,g)=>isTrump(x,g)?'T':x.s;
 function winner(cards,g){const lead=leadOf(cards[0],g);let b=0,bp=-9;cards.forEach((x,i)=>{const p=power(x,g,lead);if(p>bp){bp=p;b=i;}});return b;}
-function sortCards(cards,g){return cards.slice().sort((a,b)=>{
-  const ka=isTrump(a,g)?[0,-power(a,g,'T')]:[1+SO.indexOf(a.s),-(g&&g.type==='null'?NR[a.r]:(a.r==='B'?8+JR[a.s]:PR[a.r]))];
-  const kb=isTrump(b,g)?[0,-power(b,g,'T')]:[1+SO.indexOf(b.s),-(g&&g.type==='null'?NR[b.r]:(b.r==='B'?8+JR[b.s]:PR[b.r]))];
-  return ka[0]-kb[0]||ka[1]-kb[1];});}
+const rankV=(x,g)=>isTrump(x,g)?power(x,g,'T'):(g.type==='null'?NR[x.r]:PR[x.r]);
+function sortCards(cards,g){
+  g=g||{type:'grand'};
+  const key=x=>isTrump(x,g)?[0,-power(x,g,'T')]:[1+SO.indexOf(x.s),-rankV(x,g)];
+  return cards.slice().sort((a,b)=>{const ka=key(a),kb=key(b);return ka[0]-kb[0]||ka[1]-kb[1];});
+}
 function trumpSeq(g){const s=SO.map(x=>c(x,'B'));if(g.type==='farbe')['A','10','K','D','9','8','7'].forEach(r=>s.push(c(g.suit,r)));return s;}
-const has=(cards,x)=>cards.some(y=>y.s===x.s&&y.r===x.r);
 function spitzen(cards,g){const seq=trumpSeq(g);const mit=has(cards,seq[0]);let n=0;for(const x of seq){if(has(cards,x)===mit)n++;else break;}return {mit,n};}
+const grundOf=g=>g.type==='grand'?24:GRUND[g.suit];
+const nullValue=g=>g.ouvert?(g.hand?59:46):(g.hand?35:23);
+const gameVal=(cards,g)=>grundOf(g)*(spitzen(cards,g).n+1);
+function legal(hand,trick,g){
+  if(!trick.length)return hand.slice();
+  const lead=leadOf(trick[0],g);
+  const f=hand.filter(x=>leadOf(x,g)===lead);
+  return f.length?f:hand.slice();
+}
+function randGame(allowNull=true){const r=Math.random();if(allowNull&&r<0.15)return {type:'null'};if(r<0.35)return {type:'grand'};return {type:'farbe',suit:SO[rnd(4)]};}
+const gtext=g=>g.type==='null'?'Null-Spiel':g.type==='grand'?'Grand':SUITS[g.suit].name+'-Spiel';
 
-/* ---------- Speicher ---------- */
+/* ================= Speicher ================= */
 const KEY='skat-lernen-v1';
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{done:[],cur:0};}catch(e){return {done:[],cur:0};}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.done))return s;}catch(e){}return {done:[],cur:0};}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 let state=load();
+if(!state.ps)state.ps={score:[0,0,0],games:0,dealer:2,hints:true};
 
-/* ---------- Trainer ---------- */
+/* ================= Trainer-Bausteine ================= */
 function scoreBox(){return {r:0,n:0,html(){return `<span class="score">Richtig ${this.r} von ${this.n}</span>`;}};}
+function tick(el,sc,ok,st){if(!st.answered){sc.n++;if(ok)sc.r++;st.answered=true;el.querySelector('.score').outerHTML=sc.html();}}
+function fbSet(el,ok,head,ex){const fb=el.querySelector('.fb:last-of-type')||el.querySelector('.fb');fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=head+(ex?`<div class="ex">${ex}</div>`:'');}
 
 function trainerAugen(el){
-  const sc=scoreBox();let cards,answered;
+  const sc=scoreBox();let cards,st;
   function neu(){
-    cards=shuffle(deck()).slice(0,3+rnd(2));answered=false;
+    cards=shuffle(deck()).slice(0,3+rnd(2));st={};
     el.innerHTML=`${sc.html()}<div class="ttl">Trainer: Augen zählen</div><p>Wie viele Augen sind das zusammen?</p>${row(cards)}
-    <div class="answer"><input class="inp" type="number" inputmode="numeric" aria-label="Augen"><button class="btn chk">Prüfen</button><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
-    el.querySelector('.neu').onclick=neu;
-    el.querySelector('.chk').onclick=check;
+    <div class="answer"><input class="inp" type="number" inputmode="numeric" aria-label="Augen"><button class="btn chkb">Prüfen</button><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    el.querySelector('.neu').onclick=neu;el.querySelector('.chkb').onclick=check;
     el.querySelector('.inp').onkeydown=e=>{if(e.key==='Enter')check();};
   }
   function check(){
     const v=parseInt(el.querySelector('.inp').value,10);if(isNaN(v))return;
-    const sum=cards.reduce((a,x)=>a+AUGEN[x.r],0);
-    const fb=el.querySelector('.fb');const ok=v===sum;
-    if(!answered){sc.n++;if(ok)sc.r++;answered=true;el.querySelector('.score').outerHTML=sc.html();}
-    fb.className='fb '+(ok?'ok':'bad');
-    fb.innerHTML=(ok?'Richtig!':'Leider nicht.')+`<div class="ex">${cards.map(x=>AUGEN[x.r]).join(' + ')} = <b>${sum} Augen</b></div>`;
+    const sum=sumA(cards);const ok=v===sum;tick(el,sc,ok,st);
+    fbSet(el,ok,ok?'Richtig!':'Leider nicht.',`${cards.map(x=>AUGEN[x.r]).join(' + ')} = <b>${sum} Augen</b>`);
   }
   neu();
 }
 
-function randGame(allowNull=true){const r=Math.random();if(allowNull&&r<0.15)return {type:'null'};if(r<0.35)return {type:'grand'};return {type:'farbe',suit:SO[rnd(4)]};}
-
 function trainerStich(el){
-  const sc=scoreBox();let cards,g,answered;
+  const sc=scoreBox();let cards,g,st;
   const pos=['Vorhand (spielt aus)','Mittelhand','Hinterhand'];
   function neu(){
-    g=randGame();answered=false;
-    const d=shuffle(deck());
-    // Etwas Realismus: oft wird die ausgespielte Farbe bedient
-    cards=[d[0]];
+    g=randGame();st={};
+    const d=shuffle(deck());cards=[d[0]];
     for(let i=1;i<3;i++){
-      const lead=leadOf(cards[0],g);
-      let pick;
-      if(Math.random()<0.55){pick=d.find(x=>!has(cards,x)&&leadOf(x,g)===lead);}
+      const lead=leadOf(cards[0],g);let pick;
+      if(Math.random()<0.55)pick=d.find(x=>!has(cards,x)&&leadOf(x,g)===lead);
       if(!pick)pick=d.find(x=>!has(cards,x));
       cards.push(pick);
     }
     el.innerHTML=`${sc.html()}<div class="ttl">Trainer: Wer gewinnt den Stich?</div>
-    <p>Gespielt wird <b>${gname(g)}</b>. Tippe auf die Karte, die den Stich gewinnt.</p>
+    <p>Gespielt wird <b>${gtext(g)}</b>. Tippe auf die Karte, die den Stich gewinnt.</p>
     <div class="stich">${cards.map((x,i)=>`<div class="slot" data-i="${i}">${cardHTML(x)}<div class="lbl">${pos[i]}</div></div>`).join('')}</div>
     <div class="answer"><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
     el.querySelector('.neu').onclick=neu;
     el.querySelectorAll('.slot').forEach(s=>s.onclick=()=>pick(+s.dataset.i));
   }
   function pick(i){
-    const w=winner(cards,g);const ok=i===w;
-    el.querySelectorAll('.slot .pc').forEach(p=>p.classList.remove('sel-ok','sel-bad'));
-    el.querySelectorAll('.slot .pc')[w].classList.add('sel-ok');
-    if(!ok)el.querySelectorAll('.slot .pc')[i].classList.add('sel-bad');
-    if(!answered){sc.n++;if(ok)sc.r++;answered=true;el.querySelector('.score').outerHTML=sc.html();}
-    const anyTrump=cards.some(x=>isTrump(x,g));const lead=leadOf(cards[0],g);
-    let why;
-    if(anyTrump){why=`Im Stich liegt Trumpf. Der höchste Trumpf gewinnt, also <b>${cname(cards[w])}</b>.`;}
-    else{const ln=SUITS[lead].name;why=`Kein Trumpf im Stich. Es gewinnt die höchste Karte der ausgespielten Farbe (${ln}), also <b>${cname(cards[w])}</b>.`;
-      if(g.type==='null')why+=' Im Null-Spiel gilt die Reihenfolge A, K, D, B, 10, 9, 8, 7.';}
-    if(lead==='T'&&cards[0].r==='B'&&g.type!=='null')why+=' Achtung: Ein ausgespielter Bube gilt als Trumpf.';
-    const aug=cards.reduce((a,x)=>a+AUGEN[x.r],0);
-    if(g.type!=='null')why+=` Der Stich bringt ${aug} Augen.`;
-    const fb=el.querySelector('.fb');fb.className='fb '+(ok?'ok':'bad');
-    fb.innerHTML=(ok?'Richtig!':'Nicht ganz.')+`<div class="ex">${why}</div>`;
+    const w=winner(cards,g);const ok=i===w;const pcs=el.querySelectorAll('.slot .pc');
+    pcs.forEach(p=>p.classList.remove('sel-ok','sel-bad'));pcs[w].classList.add('sel-ok');if(!ok)pcs[i].classList.add('sel-bad');
+    tick(el,sc,ok,st);
+    fbSet(el,ok,ok?'Richtig!':'Nicht ganz.',stichWhy(cards,g,w));
   }
   neu();
 }
+function stichWhy(cards,g,w){
+  const lead=leadOf(cards[0],g);let why;
+  if(cards.some(x=>isTrump(x,g)))why=`Im Stich liegt Trumpf. Der höchste Trumpf gewinnt, also <b>${cname(cards[w])}</b>.`;
+  else{why=`Kein Trumpf im Stich. Es gewinnt die höchste Karte der ausgespielten Farbe (${SUITS[lead].name}), also <b>${cname(cards[w])}</b>.`;
+    if(g.type==='null')why+=' Im Null-Spiel gilt A, K, D, B, 10, 9, 8, 7.';}
+  if(lead==='T'&&cards[0].r==='B')why+=' Ein ausgespielter Bube gilt als Trumpf.';
+  if(g.type!=='null')why+=` Der Stich bringt ${sumA(cards)} Augen.`;
+  return why;
+}
 
 function trainerWert(el){
-  const sc=scoreBox();let all,g,hand,sch,answered,sp,stufen,wert;
+  const sc=scoreBox();let all,g,hand,sch,st,sp,stufen,wert;
   function neu(){
     g=Math.random()<0.25?{type:'grand'}:{type:'farbe',suit:SO[rnd(4)]};
     const d=shuffle(deck());
-    // Blätter mit Spitzen etwas wahrscheinlicher machen
     if(Math.random()<0.5){const kb=d.findIndex(x=>x.s==='C'&&x.r==='B');[d[0],d[kb]]=[d[kb],d[0]];}
-    all=d.slice(0,12);hand=Math.random()<0.3;sch=Math.random()<0.25;answered=false;
-    sp=spitzen(all,g);stufen=sp.n+1+(hand?1:0)+(sch?1:0);
-    const gw=g.type==='grand'?24:GRUND[g.suit];wert=gw*stufen;
+    all=d.slice(0,12);hand=Math.random()<0.3;sch=Math.random()<0.25;st={};
+    sp=spitzen(all,g);stufen=sp.n+1+(hand?1:0)+(sch?1:0);wert=grundOf(g)*stufen;
     el.innerHTML=`${sc.html()}<div class="ttl">Trainer: Spielwert berechnen</div>
     <p>Gespielt wird <b>${gname(g)}${hand?' Hand':''}</b>, das Spiel wird gewonnen${sch?' und die Gegenpartei bleibt <b>Schneider</b>':''}. Wie hoch ist der Spielwert?</p>
     <div class="note">Deine 10 Karten (Trümpfe gelb umrandet)</div>${row(sortCards(all.slice(0,10),g),g)}
     <div class="note">Skat (zählt für die Spitzen mit)</div>${row(all.slice(10),g)}
-    <div class="answer"><input class="inp" type="number" inputmode="numeric" aria-label="Spielwert"><button class="btn chk">Prüfen</button><button class="btn ghost tip2">Tipp</button><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
-    el.querySelector('.neu').onclick=neu;
-    el.querySelector('.chk').onclick=check;
+    <div class="answer"><input class="inp" type="number" inputmode="numeric" aria-label="Spielwert"><button class="btn chkb">Prüfen</button><button class="btn ghost tip2">Tipp</button><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    el.querySelector('.neu').onclick=neu;el.querySelector('.chkb').onclick=check;
     el.querySelector('.inp').onkeydown=e=>{if(e.key==='Enter')check();};
-    el.querySelector('.tip2').onclick=()=>{const fb=el.querySelector('.fb');fb.className='fb';fb.innerHTML=`<div class="tip">Grundwert ${gname(g)}: <b>${gw}</b>. Schau, ob der Kreuz-Bube in Hand oder Skat liegt, und zähle dann die Spitzen.</div>`;};
+    el.querySelector('.tip2').onclick=()=>{const fb=el.querySelector('.fb');fb.className='fb info';fb.innerHTML=`Grundwert ${gname(g)}: <b>${grundOf(g)}</b>. Schau, ob der Kreuz-Bube in Hand oder Skat liegt, und zähle dann die Spitzen.`;};
   }
   function check(){
     const v=parseInt(el.querySelector('.inp').value,10);if(isNaN(v))return;
-    const ok=v===wert;const gw=g.type==='grand'?24:GRUND[g.suit];
-    if(!answered){sc.n++;if(ok)sc.r++;answered=true;el.querySelector('.score').outerHTML=sc.html();}
+    const ok=v===wert;tick(el,sc,ok,st);
     const parts=[`${sp.mit?'mit':'ohne'} ${sp.n}`,'Spiel 1'];if(hand)parts.push('Hand 1');if(sch)parts.push('Schneider 1');
-    const fb=el.querySelector('.fb');fb.className='fb '+(ok?'ok':'bad');
-    fb.innerHTML=(ok?'Richtig!':'Leider nicht.')+`<div class="ex">${parts.join(' + ')} = <b>${stufen} Stufen</b><br>${stufen} × ${gw} = <b>${wert}</b></div>`;
+    fbSet(el,ok,ok?'Richtig!':'Leider nicht.',`${parts.join(' + ')} = <b>${stufen} Stufen</b><br>${stufen} × ${grundOf(g)} = <b>${wert}</b>`);
   }
   neu();
 }
 
 function trainerReiz(el){
-  const sc=scoreBox();let i,answered;
+  const sc=scoreBox();let i,st;
   function neu(){
-    i=rnd(REIZ.length-6);answered=false;const right=REIZ[i+1];
+    i=rnd(30);st={};const right=REIZ[i+1];
     const pool=new Set([right]);
-    const cand=[REIZ[i]+1,REIZ[i]+2,REIZ[i+2],REIZ[i+3],REIZ[i]+3].filter(x=>x!==right);
-    shuffle(cand);for(const x of cand){if(pool.size>=4)break;pool.add(x);}
+    const cand=shuffle([REIZ[i]+1,REIZ[i]+2,REIZ[i+2],REIZ[i+3],REIZ[i]+3].filter(x=>x!==right));
+    for(const x of cand){if(pool.size>=4)break;pool.add(x);}
     const opts=shuffle([...pool]);
     el.innerHTML=`${sc.html()}<div class="ttl">Trainer: Reizwerte</div><p>Gerade wurde <b>${REIZ[i]}</b> gesagt. Welcher Wert kommt als Nächstes?</p>
     <div class="answer">${opts.map(o=>`<button class="opt" data-v="${o}" style="min-width:64px;text-align:center">${o}</button>`).join('')}</div>
@@ -246,24 +286,187 @@ function trainerReiz(el){
     el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       const v=+b.dataset.v;const ok=v===right;
       el.querySelectorAll('.opt').forEach(x=>{x.classList.remove('ok','bad');if(+x.dataset.v===right)x.classList.add('ok');});
-      if(!ok)b.classList.add('bad');
-      if(!answered){sc.n++;if(ok)sc.r++;answered=true;el.querySelector('.score').outerHTML=sc.html();}
-      const fb=el.querySelector('.fb');fb.className='fb '+(ok?'ok':'bad');
-      fb.innerHTML=(ok?'Richtig!':'Nicht ganz.')+`<div class="ex">Nach ${REIZ[i]} kommt <b>${right}</b>. ${whyReiz(right)}</div>`;
+      if(!ok)b.classList.add('bad');tick(el,sc,ok,st);
+      fbSet(el,ok,ok?'Richtig!':'Nicht ganz.',`Nach ${REIZ[i]} kommt <b>${right}</b>. ${whyReiz(right)}`);
     });
   }
   neu();
 }
 function whyReiz(v){
   if(NULLW.includes(v))return `${v} ist ein Wert aus dem Null-Spiel.`;
-  const f=[];[[9,'Karo'],[10,'Herz'],[11,'Pik'],[12,'Kreuz'],[24,'Grand']].forEach(([g,n])=>{if(v%g===0&&v/g>=2)f.push(`${n} ${v/g}×${g}`);});
+  const f=[];[[9,'Karo'],[10,'Herz'],[11,'Pik'],[12,'Kreuz'],[24,'Grand']].forEach(([g,n])=>{if(v%g===0&&v/g>=2)f.push(`${n} ${v/g} × ${g}`);});
   return f.length?`Möglich als ${f.join(', ')}.`:'';
 }
 
-/* ---------- Quiz ---------- */
+/* ---------- Kleine Spielzüge in den Lektionen ---------- */
+function handGrid(el,cards,cls=''){
+  const n=cards.length;
+  el.style.gridTemplateColumns=`repeat(${n-1},minmax(0,1fr)) 46px`;
+  el.style.maxWidth=(n*50)+'px';
+  el.innerHTML=cards.map((x,i)=>cardHTML(x,typeof cls==='function'?cls(x):cls,`data-i="${i}"`)).join('');
+}
+
+function zugTrumpf(el){
+  const sc=scoreBox();let g,hand,picked,st;
+  function neu(){
+    g=Math.random()<0.25?{type:'grand'}:{type:'farbe',suit:SO[rnd(4)]};
+    hand=sortCards(shuffle(deck()).slice(0,10),{type:'null'});picked=new Set();st={};
+    el.innerHTML=`${sc.html()}<div class="ttl">Dein Zug: Finde die Trümpfe</div>
+    <p>Du spielst <b>${gtext(g)}</b>. Tippe alle Karten an, die Trumpf sind.</p>
+    <div class="hand"></div>
+    <div class="answer"><button class="btn chkb">Prüfen</button><button class="btn ghost neu">Neue Hand</button></div><div class="fb"></div>`;
+    draw();
+    el.querySelector('.neu').onclick=neu;el.querySelector('.chkb').onclick=check;
+  }
+  function draw(){
+    const h=el.querySelector('.hand');handGrid(h,hand,x=>picked.has(hand.indexOf(x))?'up':'');
+    h.querySelectorAll('.pc').forEach(p=>p.onclick=()=>{const i=+p.dataset.i;picked.has(i)?picked.delete(i):picked.add(i);draw();});
+  }
+  function check(){
+    const tr=hand.map((x,i)=>isTrump(x,g)?i:-1).filter(i=>i>=0);
+    const ok=tr.length===picked.size&&tr.every(i=>picked.has(i));tick(el,sc,ok,st);
+    const fehlt=tr.filter(i=>!picked.has(i)).map(i=>cname(hand[i]));
+    const falsch=[...picked].filter(i=>!isTrump(hand[i],g)).map(i=>cname(hand[i]));
+    let ex=`Trumpf sind hier ${tr.length?tr.map(i=>'<b>'+cname(hand[i])+'</b>').join(', '):'keine Karten'}.`;
+    if(fehlt.length)ex+=` Übersehen: ${fehlt.join(', ')}.`;
+    if(falsch.length)ex+=` Kein Trumpf: ${falsch.join(', ')}.`;
+    if(g.type==='grand')ex+=' Im Grand sind nur die Buben Trumpf.';
+    fbSet(el,ok,ok?'Richtig, alle gefunden!':'Nicht ganz.',ex);
+    el.querySelectorAll('.hand .pc').forEach((p,i)=>{if(isTrump(hand[i],g))p.classList.add('trump');});
+  }
+  neu();
+}
+
+function zugBedienen(el){
+  const sc=scoreBox();let g,hand,trick,st;
+  const posN=['Vorhand','Mittelhand','Hinterhand'];
+  function neu(){
+    g=randGame();st={};
+    const d=shuffle(deck());trick=d.slice(0,1+rnd(2));hand=sortCards(d.slice(3,13),g);
+    el.innerHTML=`${sc.html()}<div class="ttl">Dein Zug: Welche Karte darfst du legen?</div>
+    <p>Gespielt wird <b>${gtext(g)}</b>. Tippe eine Karte an, die du nach den Regeln legen darfst.</p>
+    <div class="stich">${trick.map((x,i)=>`<div class="slot">${cardHTML(x)}<div class="lbl">${posN[i]}</div></div>`).join('')}<div class="slot"><div class="pc back" style="opacity:.35"></div><div class="lbl">Du</div></div></div>
+    <div class="hand"></div>
+    <div class="answer"><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    const h=el.querySelector('.hand');handGrid(h,hand,g.type==='null'?'':(x=>isTrump(x,g)?'trump':''));
+    h.querySelectorAll('.pc').forEach(p=>p.onclick=()=>pick(+p.dataset.i));
+    el.querySelector('.neu').onclick=neu;
+  }
+  function pick(i){
+    const L=legal(hand,trick,g);const ok=has(L,hand[i]);tick(el,sc,ok,st);
+    el.querySelectorAll('.hand .pc').forEach((p,j)=>{p.classList.toggle('dim',!has(L,hand[j]));p.classList.toggle('up',j===i);});
+    const lead=leadOf(trick[0],g);const ln=lead==='T'?'Trumpf':SUITS[lead].name;
+    const can=L.length<hand.length;
+    let ex=can?`Ausgespielt wurde <b>${ln}</b>${trick[0].r==='B'&&lead==='T'?' (ein Bube ist Trumpf)':''}. Du hast ${ln} auf der Hand und musst bedienen. Erlaubt sind nur die hellen Karten.`
+      :`Ausgespielt wurde <b>${ln}</b>. Das hast du nicht, also darfst du jede Karte legen: stechen oder abwerfen.`;
+    if(!ok&&isTrump(hand[i],g)&&lead!=='T')ex+=` ${cname(hand[i])} ist Trumpf und zählt deshalb nicht als ${ln}.`;
+    if(!ok&&g.type!=='null'&&hand[i].r==='B'&&lead!=='T'&&hand[i].s===lead)ex+=' Der Bube gehört zum Trumpf, nicht zu seiner Farbe.';
+    fbSet(el,ok,ok?'Erlaubt!':'Nicht erlaubt.',ex);
+  }
+  neu();
+}
+
+function zugNull(el){
+  const sc=scoreBox();let g={type:'null'},hand,trick,st;
+  function neu(){
+    st={};
+    for(let t=0;t<80;t++){
+      const d=shuffle(deck());trick=d.slice(0,1+rnd(2));hand=sortCards(d.slice(3,13),g);
+      const L=legal(hand,trick,g);
+      const under=L.filter(x=>winner([...trick,x],g)!==trick.length),over=L.filter(x=>!has(under,x));
+      if(under.length&&over.length)break;
+    }
+    el.innerHTML=`${sc.html()}<div class="ttl">Dein Zug im Null-Spiel</div>
+    <p>Du spielst <b>Null</b> und darfst keinen Stich bekommen. Welche Karte legst du?</p>
+    <div class="stich">${trick.map((x,i)=>`<div class="slot">${cardHTML(x)}<div class="lbl">${i?'2. Karte':'ausgespielt'}</div></div>`).join('')}<div class="slot"><div class="pc back" style="opacity:.35"></div><div class="lbl">Du</div></div></div>
+    <div class="hand"></div>
+    <div class="answer"><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    const h=el.querySelector('.hand');handGrid(h,hand);
+    h.querySelectorAll('.pc').forEach(p=>p.onclick=()=>pick(+p.dataset.i));
+    el.querySelector('.neu').onclick=neu;
+  }
+  function pick(i){
+    const L=legal(hand,trick,g);const x=hand[i];
+    const isLegal=has(L,x);const wins=isLegal&&winner([...trick,x],g)===trick.length;
+    const ok=isLegal&&!wins;tick(el,sc,ok,st);
+    el.querySelectorAll('.hand .pc').forEach((p,j)=>{p.classList.toggle('dim',!has(L,hand[j]));p.classList.toggle('up',j===i);});
+    let ex;
+    if(!isLegal)ex='Du musst die ausgespielte Farbe bedienen. Im Null-Spiel gehört der Bube zu seiner Farbe.';
+    else if(wins)ex=`Mit ${cname(x)} liegst du am höchsten und bekommst den Stich. Damit wäre das Null-Spiel verloren.`;
+    else ex=`${cname(x)} bleibt unter der höchsten Karte. Gut ist, möglichst die höchste Karte zu legen, die noch drunter bleibt. So wirst du gefährliche Karten los.`;
+    ex+=' Reihenfolge im Null: A, K, D, B, 10, 9, 8, 7.';
+    fbSet(el,ok,ok?'Gut gespielt!':'Das geht schief.',ex);
+  }
+  neu();
+}
+
+function zugReizgrenze(el){
+  const sc=scoreBox();let g,hand,right,st;
+  function neu(){
+    st={};
+    g=Math.random()<0.25?{type:'grand'}:{type:'farbe',suit:SO[rnd(4)]};
+    const d=shuffle(deck());
+    if(Math.random()<0.6){const kb=d.findIndex(x=>x.s==='C'&&x.r==='B');[d[0],d[kb]]=[d[kb],d[0]];}
+    hand=sortCards(d.slice(0,10),g);
+    const sp=spitzen(hand,g);right=grundOf(g)*(sp.n+1);
+    const gw=grundOf(g);const pool=new Set([right]);
+    shuffle([right-gw,right+gw,right+2*gw,gw*2].filter(v=>v>=18&&v!==right)).forEach(v=>{if(pool.size<4)pool.add(v);});
+    if(pool.size<4)pool.add(right+3*gw);
+    const opts=shuffle([...pool]);
+    el.innerHTML=`${sc.html()}<div class="ttl">Dein Zug: Bis wohin reizt du?</div>
+    <p>Du möchtest <b>${gtext(g)}</b> spielen. Bis zu welchem Wert darfst du höchstens mitgehen? Den Skat kennst du noch nicht.</p>
+    <div class="hand"></div>
+    <div class="answer">${opts.map(o=>`<button class="opt" data-v="${o}" style="min-width:64px;text-align:center">${o}</button>`).join('')}</div>
+    <div class="answer"><button class="btn ghost neu">Neue Hand</button></div><div class="fb"></div>`;
+    handGrid(el.querySelector('.hand'),hand,x=>isTrump(x,g)?'trump':'');
+    el.querySelector('.neu').onclick=neu;
+    el.querySelectorAll('.answer .opt').forEach(b=>b.onclick=()=>{
+      const v=+b.dataset.v;const ok=v===right;
+      el.querySelectorAll('.answer .opt').forEach(x=>{x.classList.remove('ok','bad');if(+x.dataset.v===right)x.classList.add('ok');});
+      if(!ok)b.classList.add('bad');tick(el,sc,ok,st);
+      const sp=spitzen(hand,g);
+      fbSet(el,ok,ok?'Richtig!':'Nicht ganz.',`${sp.mit?'mit':'ohne'} ${sp.n} + Spiel 1 = ${sp.n+1} Stufen. ${sp.n+1} × ${grundOf(g)} = <b>${right}</b>. ${sp.mit?'Bei „mit“ kann der Skat den Wert nur erhöhen.':'Vorsicht bei „ohne“: Liegt ein fehlender Spitzentrumpf im Skat, sinkt der Wert.'}`);
+    });
+  }
+  neu();
+}
+
+function zugAbrechnung(el){
+  const sc=scoreBox();let st,res;
+  function neu(){
+    st={};
+    const g=Math.random()<0.25?{type:'grand'}:{type:'farbe',suit:SO[rnd(4)]};
+    const n=1+rnd(3),mit=Math.random()<0.5,gw=grundOf(g);
+    const augen=22+rnd(84);
+    const schneider=augen>=90||augen<=30;
+    let value=gw*(n+1+(schneider?1:0));
+    const okBids=REIZ.filter(v=>v<=value&&!NULLW.includes(v));
+    let bid=Math.random()<0.25?REIZ.find(v=>v>value&&!NULLW.includes(v)):okBids[rnd(okBids.length)];
+    const overbid=value<bid;
+    let lines=[`${mit?'mit':'ohne'} ${n} + Spiel 1${schneider?' + Schneider 1':''} = ${n+1+(schneider?1:0)} Stufen, also ${n+1+(schneider?1:0)} × ${gw} = ${value}.`];
+    if(overbid){const nv=Math.ceil(bid/gw)*gw;lines.push(`Gereizt wurde ${bid}, das Spiel ist aber nur ${value} wert. Überreizt! Gewertet wird das nächste Vielfache von ${gw} ab ${bid}, also ${nv}.`);value=nv;}
+    const won=augen>=61&&!overbid;
+    const pts=won?value:-2*value;
+    lines.push(won?`Gewonnen: <b>+${value}</b>.`:`Verloren${augen<61?' (unter 61 Augen)':''}: doppelt abgezogen, <b>${pts}</b>.`);
+    res={pts,lines};
+    el.innerHTML=`${sc.html()}<div class="ttl">Dein Zug: Punkte aufschreiben</div>
+    <p>Alleinspieler*in hat <b>${gtext(g)} ${mit?'mit':'ohne'} ${n}</b> gespielt, bis <b>${bid}</b> gereizt und <b>${augen} Augen</b> geholt. Was kommt auf den Block?</p>
+    <div class="answer"><input class="inp" type="number" inputmode="numeric" aria-label="Punkte" placeholder="z. B. -40"><button class="btn chkb">Prüfen</button><button class="btn ghost neu">Neue Aufgabe</button></div><div class="fb"></div>`;
+    el.querySelector('.neu').onclick=neu;el.querySelector('.chkb').onclick=check;
+    el.querySelector('.inp').onkeydown=e=>{if(e.key==='Enter')check();};
+  }
+  function check(){
+    const v=parseInt(el.querySelector('.inp').value,10);if(isNaN(v))return;
+    const ok=v===res.pts;tick(el,sc,ok,st);
+    fbSet(el,ok,ok?'Richtig!':'Leider nicht.',res.lines.join('<br>'));
+  }
+  neu();
+}
+
+/* ================= Quiz ================= */
 function quizHTML(qs){
   return qs.map((q,qi)=>{const order=shuffle(q.o.map((_,i)=>i));
-    return `<div class="q" data-q="${qi}" data-a="${q.a}"><p>${qi+1}. ${q.q}</p><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${q.o[i]}</button>`).join('')}</div><div class="fb"></div></div>`;}).join('');
+    return `<div class="q" data-q="${qi}"><p>${qi+1}. ${q.q}</p><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${q.o[i]}</button>`).join('')}</div><div class="fb"></div></div>`;}).join('');
 }
 function bindQuiz(root,qs){
   root.querySelectorAll('.q').forEach(qd=>{
@@ -278,8 +481,9 @@ function bindQuiz(root,qs){
   });
 }
 
-/* ---------- Lektionen ---------- */
+/* ================= Lektionen ================= */
 const Hspiel={type:'farbe',suit:'H'};
+const zug=id=>`<div class="box zug" id="${id}"></div>`;
 const L=[
 {t:'Worum geht es?',h:()=>`
 <p class="lead">Ein Überblick in zwei Minuten.</p>
@@ -297,12 +501,12 @@ q:[{q:'Mit wie vielen Karten wird Skat gespielt?',o:['32','36','52'],a:0,w:'Vier
 
 {t:'Augen zählen',h:()=>`
 <p class="lead">Wie viel ist jede Karte wert?</p>
-<table><tr><th>Karte</th><th></th><th style="text-align:right">Augen</th></tr>
+<table><tr><th>Karte</th><th></th><th class="n">Augen</th></tr>
 ${[['A','Ass'],['10','Zehn'],['K','König'],['D','Dame'],['B','Bube'],['9','9, 8, 7']].map(([r,n])=>`<tr><td>${n}</td><td>${cardHTML(c('H',r)).replace('class="pc','style="width:30px;height:42px" class="pc')}</td><td class="n">${AUGEN[r]}</td></tr>`).join('')}</table>
 <p>Pro Farbe sind das 11 + 10 + 4 + 3 + 2 = <b>30 Augen</b>, bei vier Farben also 120.</p>
 <div class="tip">Merksatz: <b>Ass und Zehn</b> bringen die meisten Augen. Man nennt sie auch <b>Volle</b>. Die Zehn steht deshalb in der Rangfolge direkt hinter dem Ass, noch vor dem König.</div>
 <div class="box" id="tr-augen"></div>`,
-init:()=>trainerAugen(document.getElementById('tr-augen')),
+init:()=>trainerAugen($('tr-augen')),
 q:[{q:'Wie viele Augen hat ein König?',o:['3','4','10'],a:1},
 {q:'Wie viele Augen bringt dieser Stich: Ass, Zehn, Bube?',o:['21','23','25'],a:1,w:'11 + 10 + 2 = 23'},
 {q:'Welche Karten zählen 0 Augen?',o:['9, 8, 7','Bube, 9, 8','Dame, 8, 7'],a:0}]},
@@ -336,7 +540,9 @@ ${row(trumpSeq(Hspiel),Hspiel)}
 ${row(SO.map(s=>c(s,'B')),{type:'grand'})}
 <h3>Die anderen Farben</h3>
 <p>Karten, die nicht Trumpf sind, haben diese Reihenfolge. Beachte, dass die <b>Zehn über dem König</b> steht.</p>
-${row(['A','10','K','D','9','8','7'].map(r=>c('S',r)))}`,
+${row(['A','10','K','D','9','8','7'].map(r=>c('S',r)))}
+${zug('z-trumpf')}`,
+init:()=>zugTrumpf($('z-trumpf')),
 q:[{q:'Herz-Spiel: Ist der Pik-Bube Trumpf?',o:['Ja','Nein, er gehört zu Pik'],a:0,w:'Buben sind im Farbspiel immer Trumpf.'},
 {q:'Welche Karte ist höher, wenn Pik nicht Trumpf ist?',o:['Pik-König','Pik-Zehn'],a:1},
 {q:'Wie viele Trümpfe gibt es im Grand?',o:['4','7','11'],a:0},
@@ -351,8 +557,9 @@ q:[{q:'Herz-Spiel: Ist der Pik-Bube Trumpf?',o:['Ja','Nein, er gehört zu Pik'],
 <li>Den Stich gewinnt der <b>höchste Trumpf</b>. Liegt kein Trumpf, gewinnt die <b>höchste Karte der ausgespielten Farbe</b>.</li>
 <li>Wer den Stich gewinnt, spielt die nächste Karte aus. Nach 10 Stichen ist die Runde vorbei.</li></ol>
 <div class="tip">Eine höhere Karte in einer <b>anderen</b> Farbe gewinnt nie. Wird Karo-7 ausgespielt und jemand wirft Pik-Ass ab, gewinnt trotzdem Karo, solange niemand sticht.</div>
+${zug('z-bed')}
 <div class="box" id="tr-stich"></div>`,
-init:()=>trainerStich(document.getElementById('tr-stich')),
+init:()=>{zugBedienen($('z-bed'));trainerStich($('tr-stich'));},
 q:[{q:'Herz-Spiel. Pik wird ausgespielt, du hast Pik auf der Hand. Darfst du mit dem Herz-Buben stechen?',o:['Ja','Nein, du musst Pik zugeben'],a:1,w:'Bedienpflicht geht vor. Der Herz-Bube ist Trumpf und keine Pik-Karte.'},
 {q:'Kreuz-Spiel. Der Karo-Bube wird ausgespielt. Was musst du zugeben?',o:['Karo','Trumpf (Kreuz oder Bube)','Was du willst'],a:1,w:'Ein Bube ist Trumpf, also muss Trumpf bedient werden.'},
 {q:'Wer spielt nach einem Stich als Nächstes aus?',o:['Immer Vorhand','Wer den Stich gewonnen hat','Die Person links'],a:1}]},
@@ -364,11 +571,13 @@ q:[{q:'Herz-Spiel. Pik wird ausgespielt, du hast Pik auf der Hand. Darfst du mit
 <p>Der Bube rutscht zurück in seine Farbe, die Zehn steht an ihrem natürlichen Platz:</p>
 ${row(['A','K','D','B','10','9','8','7'].map(r=>c('D',r)))}
 <h3>Feste Werte</h3>
-<table><tr><th>Spiel</th><th style="text-align:right">Wert</th></tr>
+<table><tr><th>Spiel</th><th class="n">Wert</th></tr>
 <tr><td>Null</td><td class="n">23</td></tr><tr><td>Null Hand</td><td class="n">35</td></tr>
 <tr><td>Null ouvert</td><td class="n">46</td></tr><tr><td>Null ouvert Hand</td><td class="n">59</td></tr></table>
 <p><b>Hand</b> heißt, der Skat bleibt liegen. <b>Ouvert</b> heißt, Alleinspieler*in legt alle Karten offen auf den Tisch.</p>
-<div class="tip">Gut für Null sind Blätter mit vielen <b>niedrigen Karten</b> (7, 8, 9) und ohne hohe Einzelkarten.</div>`,
+<div class="tip">Gut für Null sind Blätter mit vielen <b>niedrigen Karten</b> (7, 8, 9) und ohne hohe Einzelkarten.</div>
+${zug('z-null')}`,
+init:()=>zugNull($('z-null')),
 q:[{q:'Was ist im Null-Spiel Trumpf?',o:['Die Buben','Nichts','Die gewählte Farbe'],a:1},
 {q:'Welche Karte ist im Null-Spiel höher?',o:['Bube','Zehn'],a:0,w:'Reihenfolge A, K, D, B, 10, 9, 8, 7.'},
 {q:'Was ist ein Null ouvert Hand wert?',o:['46','59','23'],a:1}]},
@@ -377,7 +586,7 @@ q:[{q:'Was ist im Null-Spiel Trumpf?',o:['Die Buben','Nichts','Die gewählte Far
 <p class="lead">Das Herzstück fürs Reizen.</p>
 <p>Bei Farbspiel und Grand gilt <b>Spielwert = Grundwert × Stufen</b>.</p>
 <h3>Grundwerte</h3>
-<table><tr><th>Spiel</th><th style="text-align:right">Grundwert</th></tr>
+<table><tr><th>Spiel</th><th class="n">Grundwert</th></tr>
 <tr><td>Karo ♦</td><td class="n">9</td></tr><tr><td>Herz ♥</td><td class="n">10</td></tr><tr><td>Pik ♠</td><td class="n">11</td></tr><tr><td>Kreuz ♣</td><td class="n">12</td></tr><tr><td>Grand</td><td class="n">24</td></tr></table>
 <h3>Spitzen</h3>
 <p>Gezählt wird, wie viele <b>höchste Trümpfe ohne Lücke</b> du hast, beginnend beim Kreuz-Buben. Die Karten im Skat zählen mit.</p>
@@ -391,13 +600,13 @@ ${row([c('D','B'),c('H','A'),c('H','10'),c('H','9')],Hspiel)}
 „ohne 3“ + 1 für das Spiel = 4 Stufen. 4 × 10 = <b>40</b>.</div>
 <h3>Weitere Stufen (je +1)</h3>
 <ul><li><b>Hand</b>: ohne Aufnehmen des Skats gespielt</li>
-<li><b>Schneider</b>: Gegenpartei hat höchstens 30 Augen</li>
+<li><b>Schneider</b>: eine Partei hat höchstens 30 Augen</li>
 <li><b>Schneider angesagt</b> (nur bei Hand)</li>
-<li><b>Schwarz</b>: Gegenpartei bekommt keinen Stich</li>
+<li><b>Schwarz</b>: eine Partei bekommt keinen Stich</li>
 <li><b>Schwarz angesagt</b> (nur bei Hand)</li>
 <li><b>Ouvert</b>: offen gespielt, setzt Schwarz angesagt voraus</li></ul>
 <div class="box" id="tr-wert"></div>`,
-init:()=>trainerWert(document.getElementById('tr-wert')),
+init:()=>trainerWert($('tr-wert')),
 q:[{q:'Was ist der Grundwert von Kreuz?',o:['9','11','12'],a:2},
 {q:'Du hast alle vier Buben und spielst Grand. Spielwert ohne weitere Stufen?',o:['96','120','48'],a:1,w:'mit 4 + Spiel 1 = 5 Stufen. 5 × 24 = 120.'},
 {q:'Der Kreuz-Bube liegt im Skat. Zählt er für die Spitzen?',o:['Ja','Nein'],a:0}]},
@@ -407,7 +616,7 @@ q:[{q:'Was ist der Grundwert von Kreuz?',o:['9','11','12'],a:2},
 <p>Beim Reizen bieten die Personen mit Zahlen. Wer am höchsten reizt, wird Alleinspieler*in. Es darf nur so hoch gereizt werden, wie das geplante Spiel am Ende <b>wert</b> ist.</p>
 <h3>Die Reizwerte</h3>
 <p>Gesagt werden nur Zahlen, die als Spielwert möglich sind. Die lila umrandeten stammen aus dem Null-Spiel.</p>
-<div class="reiz">${REIZ.map(v=>`<span class="${NULLW.includes(v)?'nu':''}">${v}</span>`).join('')}</div>
+<div class="reiz">${REIZ.filter(v=>v<=120).map(v=>`<span class="${NULLW.includes(v)?'nu':''}">${v}</span>`).join('')}</div>
 <p class="note">Die ersten Werte solltest du auswendig kennen: 18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40 …</p>
 <h3>Ablauf</h3>
 <ol><li><b>Mittelhand</b> sagt Werte zu <b>Vorhand</b>, beginnend mit 18. Vorhand antwortet „ja“ (hält mit) oder „passe“.</li>
@@ -417,8 +626,9 @@ q:[{q:'Was ist der Grundwert von Kreuz?',o:['9','11','12'],a:2},
 <li>Alleinspieler*in darf den <b>Skat aufnehmen</b> und dann zwei beliebige Karten verdeckt <b>drücken</b>. Die Augen darin zählen für Alleinspieler*in. Wer den Skat liegen lässt, spielt <b>Hand</b>.</li>
 <li>Dann wird das Spiel <b>angesagt</b>, zum Beispiel „Pik“ oder „Grand Hand“.</li></ol>
 <div class="tip">Wollen alle drei nicht spielen, wird nicht gespielt und neu gegeben. Viele Runden spielen stattdessen <b>Ramsch</b>, das gehört aber nicht zur offiziellen Skatordnung.</div>
+${zug('z-reiz')}
 <div class="box" id="tr-reiz"></div>`,
-init:()=>trainerReiz(document.getElementById('tr-reiz')),
+init:()=>{zugReizgrenze($('z-reiz'));trainerReiz($('tr-reiz'));},
 q:[{q:'Wer sagt beim Reizen zuerst Werte an?',o:['Vorhand','Mittelhand','Hinterhand'],a:1},
 {q:'Welcher Wert ist der niedrigste Reizwert?',o:['10','18','20'],a:1},
 {q:'Dein Herz-Spiel ist „mit 1“ wert. Bis wohin darfst du höchstens reizen?',o:['18','20','22'],a:1,w:'mit 1 + Spiel 1 = 2 Stufen. 2 × 10 = 20.'},
@@ -436,46 +646,475 @@ q:[{q:'Wer sagt beim Reizen zuerst Werte an?',o:['Vorhand','Mittelhand','Hinterh
 <div class="box"><b>Beispiel überreizt</b>: Gereizt bis 36. Gespielt wird Herz „mit 1“, also 2 × 10 = 20. Das reicht nicht. Gewertet wird das kleinste Vielfache von 10, das 36 erreicht, also 40. Abgezogen werden 2 × 40 = <b>−80</b>.</div>
 <div class="tip">Schneider und Schwarz gelten auch umgekehrt. Holt Alleinspieler*in höchstens 30 Augen, ist sie oder er selbst Schneider, und das erhöht den Verlust.</div>
 <p class="note">In manchen Hausrunden werden verlorene Handspiele nur einfach abgezogen. Nach der offiziellen Skatordnung zählt jedes verlorene Spiel doppelt.</p>
+${zug('z-abr')}
 <h3>Ablauf auf einen Blick</h3>
 <ol><li>Geben</li><li>Reizen</li><li>Skat aufnehmen und drücken oder Hand spielen</li><li>Spiel ansagen</li><li>10 Stiche spielen</li><li>Augen zählen und Punkte aufschreiben</li></ol>`,
+init:()=>zugAbrechnung($('z-abr')),
 q:[{q:'Alleinspieler*in hat genau 60 Augen. Ergebnis?',o:['Gewonnen','Verloren','Unentschieden'],a:1},
 {q:'Ein Spiel im Wert 33 wird verloren. Wie viele Minuspunkte?',o:['−33','−66','−50'],a:1},
 {q:'Wann bleibt die Gegenpartei Schneider?',o:['Mit höchstens 30 Augen','Ohne Stich','Mit weniger als 60 Augen'],a:0}]},
 
 {t:'Abschlussquiz',final:true,h:()=>`
-<p class="lead">Gemischte Fragen aus allen Lektionen. Bei jedem Öffnen neu zusammengestellt.</p>`}
-];
+<p class="lead">Gemischte Fragen aus allen Lektionen, bei jedem Öffnen neu zusammengestellt. Danach geht es weiter zum Probespiel.</p>`},
 
-/* ---------- Rendering ---------- */
-const main=document.getElementById('main');
+{t:'Probespiel',play:true}
+];
+const NLES=L.filter(l=>!l.play).length;
+
+/* ================= Probespiel ================= */
+const NAMES=['Du','Kim','Alex'];
+const PS={tok:0,mode:null};
+const ABORT={abort:true};
+let G=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const posName=p=>p===G.vh?'Vorhand':p===G.mh?'Mittelhand':'Hinterhand';
+
+/* ---- Computer-Logik ---- */
+function aiOptions(cards){
+  const jacks=cards.filter(x=>x.r==='B').length,aces=cards.filter(x=>x.r==='A').length;
+  const extra=(cards.length-10)*0.6;const opts=[];
+  for(const s of SO){
+    const g={type:'farbe',suit:s};const tr=cards.filter(x=>isTrump(x,g)).length;
+    const side=cards.filter(x=>x.r==='A'&&x.s!==s).length+0.5*SO.filter(t=>t!==s&&has(cards,c(t,'A'))&&has(cards,c(t,'10'))).length;
+    const sc=tr+jacks*0.6+side*0.8;
+    if(sc>=6.8+extra&&tr>=5)opts.push({g,sc,v:gameVal(cards,g)});
+  }
+  const tens=SO.filter(t=>has(cards,c(t,'A'))&&has(cards,c(t,'10'))).length;
+  const gsc=jacks*1.6+aces*1.1+tens*0.6;
+  if((jacks>=3&&aces>=2)||(jacks>=2&&has(cards,c('C','B'))&&aces>=3)||gsc>=8.5+extra)opts.push({g:{type:'grand'},sc:gsc+2,v:gameVal(cards,{type:'grand'})});
+  return opts;
+}
+const aiMax=cards=>aiOptions(cards).reduce((m,o)=>Math.max(m,o.v),0);
+function aiGame(cards,bid){
+  const opts=aiOptions(cards);
+  const good=opts.filter(o=>o.v>=bid).sort((a,b)=>b.sc-a.sc);
+  if(good.length)return good[0].g;
+  if(opts.length)return opts.sort((a,b)=>b.v-a.v)[0].g;
+  let best=null,bn=-1;
+  for(const s of SO){const g={type:'farbe',suit:s};const n=cards.filter(x=>isTrump(x,g)).length;if(n>bn){bn=n;best=g;}}
+  return best;
+}
+function aiDrueck(cards,g){
+  const non=cards.filter(x=>!isTrump(x,g));
+  const len=s=>non.filter(x=>x.s===s).length;
+  const score=x=>{if(x.r==='A')return -50;if(x.r==='10'&&!has(cards,c(x.s,'A')))return 40;return (6-len(x.s))*4+AUGEN[x.r];};
+  let pool=non.length>=2?non:cards.filter(x=>x.r!=='B');
+  if(pool.length<2)pool=cards;
+  return pool.slice().sort((a,b)=>score(b)-score(a)).slice(0,2);
+}
+const cheap=(L,g)=>L.slice().sort((a,b)=>(isTrump(a,g)-isTrump(b,g))||(AUGEN[a.r]-AUGEN[b.r])||(rankV(a,g)-rankV(b,g)))[0];
+const rich=(L,g)=>L.slice().sort((a,b)=>(isTrump(a,g)-isTrump(b,g))||(AUGEN[b.r]-AUGEN[a.r])||(rankV(a,g)-rankV(b,g)))[0];
+const played=x=>G.played.some(y=>same(x,y));
+function leadAS(hand,L,g){
+  const tr=hand.filter(x=>isTrump(x,g));
+  const out=trumpSeq(g).filter(x=>!played(x)&&!has(hand,x));
+  if(tr.length&&out.length){
+    const top=trumpSeq(g).find(x=>!played(x));
+    if(top&&has(hand,top))return top;
+    if(tr.length>out.length)return cheap(tr,g);
+  }
+  const aces=L.filter(x=>x.r==='A'&&!isTrump(x,g));if(aces.length)return aces[0];
+  const tens=L.filter(x=>x.r==='10'&&!isTrump(x,g)&&played(c(x.s,'A')));if(tens.length)return tens[0];
+  const non=L.filter(x=>!isTrump(x,g));if(non.length)return cheap(non,g);
+  return cheap(L,g);
+}
+function leadDef(hand,L,g){
+  const aces=L.filter(x=>x.r==='A'&&!isTrump(x,g));if(aces.length)return aces[rnd(aces.length)];
+  const tens=L.filter(x=>x.r==='10'&&!isTrump(x,g)&&played(c(x.s,'A')));if(tens.length)return tens[0];
+  const non=L.filter(x=>!isTrump(x,g));
+  if(non.length){
+    const len=s=>non.filter(x=>x.s===s).length;
+    return non.slice().sort((a,b)=>len(a.s)-len(b.s)||AUGEN[a.r]-AUGEN[b.r]||rankV(a,g)-rankV(b,g))[0];
+  }
+  return cheap(L,g);
+}
+const lowNull=L=>L.slice().sort((a,b)=>NR[a.r]-NR[b.r])[0];
+const highNull=L=>L.slice().sort((a,b)=>NR[b.r]-NR[a.r])[0];
+function aiPlay(p){
+  const g=G.g,hand=G.hands[p],T=G.trick,L=legal(hand,T,g);
+  if(L.length===1)return L[0];
+  const isAS=p===G.as;
+  if(g.type==='null'){
+    if(!T.length)return lowNull(L);
+    const under=L.filter(x=>winner([...T,x],g)!==T.length);
+    if(isAS)return under.length?highNull(under):lowNull(L);
+    const asPlayed=G.tp.includes(G.as);
+    if(!asPlayed)return lowNull(L);
+    if(G.tp[winner(T,g)]===G.as)return under.length?highNull(under):highNull(L);
+    return highNull(L);
+  }
+  if(!T.length)return isAS?leadAS(hand,L,g):leadDef(hand,L,g);
+  const wp=G.tp[winner(T,g)];
+  const friendWins=!isAS&&wp!==G.as;
+  const asPlayed=G.tp.includes(G.as);
+  if(friendWins){
+    if(asPlayed)return rich(L,g);
+    const wc=T[winner(T,g)];
+    const strong=isTrump(wc,g)?trumpSeq(g).find(x=>!played(x)&&!has(T,x)&&!has(hand,x))===undefined||rankV(wc,g)>=rankV(trumpSeq(g).find(x=>!played(x)&&!has(T,x)&&!has(hand,x))||wc,g):wc.r==='A';
+    return strong?rich(L,g):cheap(L,g);
+  }
+  const wins=L.filter(x=>winner([...T,x],g)===T.length);
+  if(wins.length){
+    if(T.length===2||isTrump(wins[0],g))return wins.slice().sort((a,b)=>rankV(a,g)-rankV(b,g))[0];
+    return wins.slice().sort((a,b)=>rankV(b,g)-rankV(a,g))[0];
+  }
+  return cheap(L,g);
+}
+
+/* ---- Darstellung ---- */
+function psShell(){
+  main.innerHTML=`<h2>Probespiel</h2>
+  <div class="felt">
+    <div class="opps" id="psopps"></div>
+    <div class="info" id="psinfo"></div>
+    <div class="tablec" id="pstable"></div>
+  </div>
+  <div class="msg" id="psmsg"></div>
+  <div class="act" id="psact"></div>
+  <div class="hand" id="pshand"></div>
+  <details><summary>Verlauf</summary><ol id="pslog"></ol></details>
+  <div class="answer" style="margin-top:16px"><button class="btn ghost" id="psmenu">Zum Menü</button></div>`;
+  $('psmenu').onclick=()=>{PS.tok++;psMenu();};
+}
+function drawAll(){drawOpps();drawInfo();drawTrick();drawHand();}
+function drawOpps(){
+  $('psopps').innerHTML=[1,2].map(p=>{
+    const n=G.hands[p].length;
+    const role=G.as===p?'<span class="badge">Alleinspieler*in</span>':'';
+    return `<div class="opp"><b>${NAMES[p]}</b>${role}<br>${posName(p)} · ${n} Karten<div class="minis">${Array(n).fill('<div class="pc back"></div>').join('')}</div></div>`;
+  }).join('');
+}
+function drawInfo(){
+  let t=`Du sitzt in <b>${posName(0)}</b>.`;
+  if(G.g){
+    t=`Spiel: <b>${gname(G.g)}${G.handGame&&G.g.type!=='null'?' Hand':''}${G.g.type==='null'&&G.g.hand?' Hand':''}</b>${G.sa?' · Schneider angesagt':''}${G.swa?' · Schwarz angesagt':''} · Alleinspieler*in: <b>${NAMES[G.as]}</b>${G.bid?` · gereizt ${G.bid}`:''}`;
+    if(state.ps.hints&&G.g.type!=='null'){
+      const a=sumA(G.won[G.as]),d=sumA(G.won.filter((_,i)=>i!==G.as).flat());
+      t+=`<br>Augen bisher: Alleinspieler*in ${a}, Gegenpartei ${d}`;
+    }
+  }else if(G.bidText)t+=` ${G.bidText}`;
+  $('psinfo').innerHTML=t;
+}
+function drawTrick(){
+  const seat=[1,0,2];
+  $('pstable').innerHTML=seat.map(p=>{
+    const i=G.tp.indexOf(p);
+    const card=i>=0?cardHTML(G.trick[i],G.winIdx===i?'sel-ok':''):'<div class="empty"></div>';
+    return `<div class="slot" style="${p===0?'margin-top:24px':''}">${card}<div class="lbl">${NAMES[p]}</div></div>`;
+  }).join('');
+}
+function drawHand(){
+  const h=$('pshand');const cards=G.hands[0];
+  if(!cards.length){h.innerHTML='';return;}
+  const L=PS.legal;
+  handGrid(h,cards,x=>{
+    let k='';
+    if(PS.sel&&PS.sel.some(y=>same(x,y)))k+=' up';
+    if(L&&state.ps.hints&&!has(L,x))k+=' dim';
+    if(G.g&&G.g.type!=='null'&&isTrump(x,G.g))k+=' trump';
+    return k;
+  });
+  h.querySelectorAll('.pc').forEach(p=>p.onclick=()=>{if(PS.onCard)PS.onCard(cards[+p.dataset.i]);});
+}
+function msg(t,bad){const m=$('psmsg');m.innerHTML=t;m.className='msg'+(bad?' bad':'');}
+function log(t){const l=$('pslog');if(l)l.insertAdjacentHTML('beforeend',`<li>${t}</li>`);}
+function ask(opts){
+  return new Promise(res=>{
+    const a=$('psact');
+    a.innerHTML=opts.map((o,i)=>`<button class="btn ${o.ghost?'ghost':''}" data-i="${i}" ${o.dis?'disabled':''}>${o.l}</button>`).join('');
+    a.querySelectorAll('button').forEach(b=>b.onclick=()=>{a.innerHTML='';res(opts[+b.dataset.i].v);});
+  });
+}
+
+/* ---- Spielablauf ---- */
+function psMenu(){
+  PS.tok++;
+  const s=state.ps;
+  main.innerHTML=`<h2>Probespiel</h2>
+  <p>Du spielst gegen <b>Kim</b> und <b>Alex</b>. Beide spielen nach einfachen Regeln: regelkonform, aber nicht wie Profis.</p>
+  <div class="modes">
+    <div class="box"><div class="ttl">Einfach</div><p class="note">Du bist immer Alleinspieler*in und wählst nur die Spielart. Kein Reizen, der Skat wird dir automatisch gutgeschrieben. Gut, um Stiche und Bedienen zu üben.</p><button class="btn" id="m1">Einfach starten</button></div>
+    <div class="box"><div class="ttl">Vollständig</div><p class="note">Echtes Skat: Reizen, Skat aufnehmen oder Hand, drücken, ansagen, auch Null-Spiele. Die Rollen wechseln, die Punkte werden aufgeschrieben.</p><button class="btn" id="m2">Vollständig starten</button></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="hints" ${s.hints?'checked':''}> Hilfen anzeigen (erlaubte Karten markieren, Tipps, Augen mitzählen)</label>
+  <h3>Punkteliste</h3>
+  <table><tr><th>Person</th><th class="n">Punkte</th></tr>${NAMES.map((n,i)=>`<tr><td>${n}</td><td class="n">${s.score[i]}</td></tr>`).join('')}</table>
+  <p class="note">${s.games} Spiele gewertet. Punkte gibt es nur für Alleinspieler*in, wie im echten Skat.</p>
+  <button class="btn ghost" id="reset">Punkte zurücksetzen</button>`;
+  $('hints').onchange=e=>{s.hints=e.target.checked;save();};
+  $('m1').onclick=()=>start('einfach');$('m2').onclick=()=>start('voll');
+  $('reset').onclick=()=>{s.score=[0,0,0];s.games=0;save();psMenu();};
+}
+function start(mode){PS.mode=mode;psShell();runGame().catch(e=>{if(e!==ABORT)console.error(e);});}
+
+async function runGame(){
+  const tok=++PS.tok;
+  const chk=()=>{if(tok!==PS.tok)throw ABORT;};
+  const wait=async ms=>{await sleep(ms);chk();};
+  const s=state.ps;
+  const dealer=s.dealer=(s.dealer+1)%3;save();
+  const vh=(dealer+1)%3,mh=(dealer+2)%3,hh=dealer;
+  G={vh,mh,hh,hands:[[],[],[]],skat:[],bid:0,as:null,g:null,trick:[],tp:[],won:[[],[],[]],played:[],handGame:false,sa:false,swa:false,winIdx:-1,bidText:''};
+  PS.legal=null;PS.sel=null;PS.onCard=null;
+  const d=shuffle(deck());let k=0;const order=[vh,mh,hh];
+  for(const p of order)for(let i=0;i<3;i++)G.hands[p].push(d[k++]);
+  G.skat.push(d[k++],d[k++]);
+  for(const p of order)for(let i=0;i<4;i++)G.hands[p].push(d[k++]);
+  for(const p of order)for(let i=0;i<3;i++)G.hands[p].push(d[k++]);
+  G.hands[0]=sortCards(G.hands[0]);
+  log(`${NAMES[dealer]} gibt. Vorhand: ${NAMES[vh]}, Mittelhand: ${NAMES[mh]}, Hinterhand: ${NAMES[hh]}.`);
+  drawAll();
+
+  if(PS.mode==='einfach'){
+    G.as=0;
+    msg('Schau dir deine Karten an und wähle eine Spielart.'+(s.hints?' '+handTips(G.hands[0]):''));
+    const g=await ask([...SO.map(x=>({l:SUITS[x].sym+' '+SUITS[x].name,v:{type:'farbe',suit:x}})),{l:'Grand',v:{type:'grand'}},{l:'Null',v:{type:'null'}}]);chk();
+    G.g=g;
+    log(`Du spielst ${gname(g)}. Der Skat (${G.skat.map(cname).join(', ')}) zählt für dich.`);
+  }else{
+    const r=await bidding(chk);
+    if(!r){
+      msg('Alle haben gepasst. Das Spiel wird <b>eingepasst</b> und neu gegeben.');log('Eingepasst.');
+      drawInfo();
+      await ask([{l:'Neu geben',v:1}]);chk();return runGame();
+    }
+    G.as=r.as;G.bid=r.bid;G.bidText='';
+    log(`${NAMES[G.as]} wird Alleinspieler*in bei ${G.bid}.`);
+    drawAll();
+    if(G.as===0)await userAnsage(chk);
+    else{
+      msg(`${NAMES[G.as]} nimmt den Skat auf …`);await wait(900);
+      const all=[...G.hands[G.as],...G.skat];
+      const g=aiGame(all,G.bid);
+      const dr=aiDrueck(all,g);
+      G.hands[G.as]=all.filter(x=>!has(dr,x));G.skat=dr;G.g=g;
+      log(`${NAMES[G.as]} nimmt den Skat auf, drückt zwei Karten und sagt <b>${gname(g)}</b> an.`);
+      msg(`${NAMES[G.as]} sagt <b>${gname(g)}</b> an.`);
+    }
+  }
+  if(G.g.type!=='null')G.spz=spitzen([...G.hands[G.as],...G.skat],G.g);
+  G.hands[0]=sortCards(G.hands[0],G.g);
+  drawAll();
+  await wait(700);
+
+  /* Stiche */
+  let leader=vh;
+  for(let t=0;t<10;t++){
+    G.trick=[];G.tp=[];G.winIdx=-1;drawTrick();
+    for(let i=0;i<3;i++){
+      const p=(leader+i)%3;let x;
+      if(p===0){x=await userCard(chk);}
+      else{msg(`${NAMES[p]} ist dran …`);await wait(650);x=aiPlay(p);}
+      G.hands[p]=G.hands[p].filter(y=>!same(x,y));
+      G.trick.push(x);G.tp.push(p);
+      drawAll();
+    }
+    const wi=winner(G.trick,G.g),w=G.tp[wi];
+    G.winIdx=wi;drawTrick();
+    G.won[w].push(...G.trick);G.played.push(...G.trick);
+    const aug=sumA(G.trick);
+    log(`Stich ${t+1}: ${G.trick.map((x,i)=>NAMES[G.tp[i]]+' '+cname(x)).join(', ')}. ${NAMES[w]} gewinnt${G.g.type!=='null'?` (${aug} Augen)`:''}.`);
+    let m=`<b>${w===0?'Du gewinnst':NAMES[w]+' gewinnt'}</b> den Stich${G.g.type!=='null'?` (${aug} Augen)`:''}.`;
+    if(s.hints)m+=`<br><span class="note">${stichWhy(G.trick,G.g,wi)}</span>`;
+    msg(m);drawInfo();
+    if(G.g.type==='null'&&w===G.as){await wait(900);break;}
+    if(s.hints&&(G.tp.includes(0)))await ask([{l:'Weiter',v:1}]);
+    else await wait(1400);
+    chk();
+    leader=w;
+  }
+  G.trick=[];G.tp=[];G.winIdx=-1;drawTrick();
+  showResult();
+}
+
+function handTips(cards){
+  const parts=SO.map(s=>{const g={type:'farbe',suit:s};const n=cards.filter(x=>isTrump(x,g)).length;return `${SUITS[s].name} ${n} Trümpfe (Wert ${gameVal(cards,g)})`;});
+  const j=cards.filter(x=>x.r==='B').length;
+  return `<br><span class="note">Tipp: ${parts.join(', ')}. Grand mit ${j} Buben (Wert ${gameVal(cards,{type:'grand'})}). Faustregel: Ein Farbspiel braucht meist 5 bis 6 Trümpfe.</span>`;
+}
+
+async function bidding(chk){
+  let idx=-1;
+  const say=async(p,v)=>{
+    if(p===0){msg(`Du bist dran und sagst an. Möchtest du <b>${v}</b> sagen?`+(state.ps.hints?handTips(G.hands[0]):''));
+      return await ask([{l:`${v} sagen`,v:true},{l:'Passe',v:false,ghost:true}]);}
+    msg(`${NAMES[p]} überlegt …`);await sleep(700);chk();
+    return v<=aiMax(G.hands[p]);
+  };
+  const hold=async(p,v)=>{
+    if(p===0){msg(`Du hörst. Gehst du bei <b>${v}</b> mit?`+(state.ps.hints?handTips(G.hands[0]):''));
+      return await ask([{l:`Ja (${v})`,v:true},{l:'Passe',v:false,ghost:true}]);}
+    await sleep(600);chk();
+    return v<=aiMax(G.hands[p]);
+  };
+  async function duel(sayer,listener){
+    while(true){
+      const v=REIZ[idx+1];
+      const ok=await say(sayer,v);chk();
+      if(!ok){log(`${NAMES[sayer]} passt.`);G.bidText=`${NAMES[sayer]} passt.`;drawInfo();return listener;}
+      idx++;log(`${NAMES[sayer]}: „${v}?“`);G.bidText=`${NAMES[sayer]} sagt ${v}.`;drawInfo();
+      const h=await hold(listener,v);chk();
+      if(!h){log(`${NAMES[listener]} passt.`);G.bidText=`${NAMES[listener]} passt bei ${v}.`;drawInfo();return sayer;}
+      log(`${NAMES[listener]}: „ja“`);G.bidText=`${NAMES[listener]} hält ${v}.`;drawInfo();
+    }
+  }
+  msg('Das Reizen beginnt. Mittelhand sagt, Vorhand hört.');await sleep(800);chk();
+  const w1=await duel(G.mh,G.vh);
+  msg('Jetzt sagt Hinterhand.');await sleep(600);chk();
+  const w2=await duel(G.hh,w1);
+  if(idx<0){
+    let play;
+    if(w2===0){msg('Beide anderen haben gepasst, ohne etwas zu sagen. Möchtest du für <b>18</b> spielen?');play=await ask([{l:'Ja, spielen',v:true},{l:'Passe',v:false,ghost:true}]);}
+    else{await sleep(600);play=aiMax(G.hands[w2])>=18;}
+    chk();
+    if(!play)return null;
+    idx=0;log(`${NAMES[w2]} spielt für 18.`);
+  }
+  return {as:w2,bid:REIZ[idx]};
+}
+
+async function userAnsage(chk){
+  const hints=state.ps.hints;
+  msg(`Du hast das Reizen bei <b>${G.bid}</b> gewonnen. Nimmst du den Skat auf oder spielst du Hand?`);
+  const take=await ask([{l:'Skat aufnehmen',v:true},{l:'Hand spielen',v:false,ghost:true}]);chk();
+  let g;
+  if(take){
+    G.hands[0]=sortCards([...G.hands[0],...G.skat]);
+    log(`Du nimmst den Skat auf: ${G.skat.map(cname).join(', ')}.`);
+    G.skat=[];drawAll();
+    const dr=await selectTwo(chk);
+    G.hands[0]=G.hands[0].filter(x=>!has(dr,x));G.skat=dr;
+    log(`Du drückst ${dr.map(cname).join(', ')}.`);
+    drawAll();
+    const all=[...G.hands[0],...G.skat];
+    msg(`Welches Spiel sagst du an? Gereizt: <b>${G.bid}</b>.`+(hints?`<br><span class="note">Werte mit deinen 12 Karten: ${SO.map(s=>`${SUITS[s].name} ${gameVal(all,{type:'farbe',suit:s})}`).join(', ')}, Grand ${gameVal(all,{type:'grand'})}.</span>`:''));
+    g=await ask([...SO.map(x=>({l:SUITS[x].sym+' '+SUITS[x].name,v:{type:'farbe',suit:x}})),{l:'Grand',v:{type:'grand'}},
+      {l:'Null (23)',v:{type:'null'},dis:G.bid>23},{l:'Null ouvert (46)',v:{type:'null',ouvert:true},dis:G.bid>46}]);chk();
+  }else{
+    G.handGame=true;log('Du spielst Hand.');
+    msg(`Welches Handspiel sagst du an? Gereizt: <b>${G.bid}</b>.`+(hints?`<br><span class="note">Der Skat zählt für die Spitzen mit, du kennst ihn aber nicht. Hand bringt eine Stufe extra.</span>`:''));
+    g=await ask([...SO.map(x=>({l:SUITS[x].sym+' '+SUITS[x].name,v:{type:'farbe',suit:x}})),{l:'Grand',v:{type:'grand'}},
+      {l:'Null Hand (35)',v:{type:'null',hand:true},dis:G.bid>35},{l:'Null ouvert Hand (59)',v:{type:'null',hand:true,ouvert:true},dis:G.bid>59}]);chk();
+    if(g.type!=='null'){
+      msg('Sagst du zusätzlich etwas an? Jede Ansage bringt eine Stufe, muss aber erreicht werden.');
+      const a=await ask([{l:'Nichts weiter',v:0},{l:'Schneider',v:1,ghost:true},{l:'Schwarz',v:2,ghost:true}]);chk();
+      G.sa=a>=1;G.swa=a>=2;
+    }
+  }
+  G.g=g;
+  log(`Du sagst <b>${gname(g)}${G.handGame&&g.type!=='null'?' Hand':''}</b> an.`);
+  if(hints&&g.type!=='null'){
+    const v=gameVal([...G.hands[0],...G.skat],g);
+    if(!G.handGame&&v<G.bid)msg(`Achtung: Dieses Spiel ist nur <b>${v}</b> wert, gereizt ist ${G.bid}. Du bist überreizt, es sei denn, Schneider oder Schwarz kommen dazu.`,true);
+    else msg(`Du spielst <b>${gname(g)}</b>.`);
+  }else msg(`Du spielst <b>${gname(g)}</b>.`);
+}
+
+function selectTwo(chk){
+  return new Promise(res=>{
+    PS.sel=[];
+    const upd=()=>{
+      msg(`Wähle <b>zwei Karten</b> zum Drücken (${PS.sel.length}/2). Ihre Augen zählen für dich.`+(state.ps.hints?'<br><span class="note">Tipp: Drücke volle Karten (Zehnen) ohne Ass oder Karten aus kurzen Farben, damit du sie später stechen kannst.</span>':''));
+      $('psact').innerHTML=`<button class="btn" id="drk" ${PS.sel.length===2?'':'disabled'}>Drücken</button>`;
+      $('drk').onclick=()=>{const dr=PS.sel;PS.sel=null;PS.onCard=null;$('psact').innerHTML='';res(dr);};
+      drawHand();
+    };
+    PS.onCard=x=>{const i=PS.sel.findIndex(y=>same(x,y));if(i>=0)PS.sel.splice(i,1);else if(PS.sel.length<2)PS.sel.push(x);upd();};
+    upd();
+  });
+}
+
+function userCard(chk){
+  return new Promise(res=>{
+    const L=legal(G.hands[0],G.trick,G.g);PS.legal=L;
+    const base=G.trick.length?'Du bist dran. Lege eine Karte.':'Du spielst aus.';
+    msg(base);drawHand();
+    if(state.ps.hints)$('psact').innerHTML='<button class="btn ghost" id="tipb">Tipp</button>';
+    const tb=$('tipb');
+    if(tb)tb.onclick=()=>{const x=aiPlay(0);msg(`${base}<br><span class="note">Vorschlag: <b>${cname(x)}</b></span>`);};
+    PS.onCard=x=>{
+      if(!has(L,x)){
+        const lead=leadOf(G.trick[0],G.g);
+        msg(`${cname(x)} ist nicht erlaubt. Du musst <b>${lead==='T'?'Trumpf':SUITS[lead].name}</b> bedienen.`,true);return;
+      }
+      PS.onCard=null;PS.legal=null;$('psact').innerHTML='';res(x);
+    };
+  });
+}
+
+function showResult(){
+  const s=state.ps,g=G.g,as=G.as,lines=[];
+  let won,value,pts;
+  if(g.type==='null'){
+    value=nullValue(g);won=G.won[as].length===0;
+    lines.push(won?`${NAMES[as]} hat keinen Stich bekommen.`:`${NAMES[as]} hat einen Stich bekommen. Das Null-Spiel ist verloren.`);
+    lines.push(`Wert ${gname(g)}${g.hand?' Hand':''}: ${value}.`);
+    if(value<G.bid){won=false;lines.push(`Überreizt (gereizt ${G.bid}).`);}
+  }else{
+    const augen=sumA(G.won[as])+sumA(G.skat);
+    const tricks=G.won[as].length/3;
+    const gw=grundOf(g),sp=G.spz;
+    const schneider=augen>=90||augen<=30,schwarz=tricks===10||tricks===0;
+    const parts=[`${sp.mit?'mit':'ohne'} ${sp.n}`,'Spiel 1'];
+    let st=sp.n+1;
+    if(G.handGame){st++;parts.push('Hand 1');}
+    if(schneider){st++;parts.push('Schneider 1');}
+    if(G.sa){st++;parts.push('angesagt 1');}
+    if(schwarz){st++;parts.push('Schwarz 1');}
+    if(G.swa){st++;parts.push('angesagt 1');}
+    value=gw*st;
+    lines.push(`${NAMES[as]} hat <b>${augen} Augen</b> (davon Skat ${sumA(G.skat)}: ${G.skat.map(cname).join(', ')}).`);
+    lines.push(`${parts.join(' + ')} = ${st} Stufen. ${st} × ${gw} = <b>${value}</b>.`);
+    won=augen>=61;
+    if(G.sa&&augen<90){won=false;lines.push('Schneider war angesagt, aber nicht erreicht.');}
+    if(G.swa&&tricks<10){won=false;lines.push('Schwarz war angesagt, aber nicht erreicht.');}
+    if(augen<61)lines.push('Unter 61 Augen, also verloren.');
+    if(value<G.bid){won=false;const nv=Math.ceil(G.bid/gw)*gw;lines.push(`Überreizt: gereizt ${G.bid}, das Spiel ist nur ${value} wert. Gewertet werden ${nv}.`);value=nv;}
+  }
+  pts=won?value:-2*value;
+  s.score[as]+=pts;s.games++;save();
+  lines.push(won?`<b>Gewonnen!</b> ${NAMES[as]} bekommt <b>+${pts}</b>.`:`<b>Verloren.</b> ${NAMES[as]} bekommt <b>${pts}</b> (doppelt abgezogen).`);
+  log(`Ergebnis: ${NAMES[as]} ${pts>0?'+':''}${pts}.`);
+  const youWin=(as===0)===won;
+  msg(`<div class="fb ${youWin?'ok':'bad'}" style="margin:0"><div class="ttl">${as===0?(won?'Du hast gewonnen!':'Du hast verloren.'):(won?`${NAMES[as]} gewinnt, deine Partei verliert.`:`Deine Partei hat gewonnen!`)}</div><div class="ex">${lines.join('<br>')}</div></div>
+  <table style="margin-top:12px"><tr><th>Punkteliste</th><th class="n">Punkte</th></tr>${NAMES.map((n,i)=>`<tr><td>${n}</td><td class="n">${s.score[i]}</td></tr>`).join('')}</table>`);
+  $('pshand').innerHTML='';
+  ask([{l:'Nächstes Spiel',v:1},{l:'Zum Menü',v:0,ghost:true}]).then(v=>{if(v)start(PS.mode);else psMenu();});
+}
+
+/* ================= Navigation ================= */
+const main=$('main');
 function renderNav(){
-  document.getElementById('nav').innerHTML=L.map((l,i)=>`<button class="chip ${i===state.cur?'on':''} ${state.done.includes(i)?'done':''}" data-i="${i}">${state.done.includes(i)?'✓ ':''}${i+1}. ${l.t}</button>`).join('');
+  $('nav').innerHTML=L.map((l,i)=>`<button class="chip ${i===state.cur?'on':''} ${state.done.includes(i)?'done':''} ${l.play?'play':''}" data-i="${i}">${l.play?'♠ ':state.done.includes(i)?'✓ ':''}${l.play?'':(i+1)+'. '}${l.t}</button>`).join('');
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(+b.dataset.i));
   const on=document.querySelector('.chip.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
-  const d=state.done.length;
-  document.getElementById('prog').textContent=`${d} von ${L.length} erledigt`;
-  document.getElementById('barfill').style.width=(100*d/L.length)+'%';
+  const d=state.done.filter(i=>i<NLES).length;
+  $('prog').textContent=`${d} von ${NLES} erledigt`;
+  $('barfill').style.width=(100*d/NLES)+'%';
 }
 function render(){
+  PS.tok++;
   const l=L[state.cur];
+  $('prev').style.visibility=state.cur===0?'hidden':'visible';
+  $('next').style.visibility=l.play?'hidden':'visible';
+  if(l.play){psMenu();renderNav();window.scrollTo(0,0);save();return;}
   let qs=l.q;
-  if(l.final){qs=shuffle(L.filter(x=>x.q).flatMap(x=>x.q)).slice(0,10);}
+  if(l.final)qs=shuffle(L.filter(x=>x.q).flatMap(x=>x.q)).slice(0,10);
   main.innerHTML=`<h2>${state.cur+1}. ${l.t}</h2>${l.h()}${qs?`<h3>${l.final?'Fragen':'Kurz-Quiz'}</h3><div id="quiz">${quizHTML(qs)}</div>`:''}
-  ${l.final?'<div class="box" id="tr-mix"></div>':''}
+  ${l.final?'<div class="box zug" id="tr-mix"></div>':''}
   <p class="src">Regelgrundlage: Internationale Skatordnung (ISkO), Deutscher Skatverband, Fassung 2018.</p>`;
   if(l.init)l.init();
-  if(l.final){const el=document.getElementById('tr-mix');[trainerAugen,trainerStich,trainerWert,trainerReiz][rnd(4)](el);}
-  if(qs)bindQuiz(document.getElementById('quiz'),qs);
-  document.getElementById('prev').disabled=state.cur===0;
-  document.getElementById('prev').style.visibility=state.cur===0?'hidden':'visible';
-  document.getElementById('next').textContent=state.cur===L.length-1?'Abschließen ✓':'Weiter →';
+  if(l.final){const fs=[trainerAugen,trainerStich,trainerWert,trainerReiz,zugTrumpf,zugBedienen,zugNull,zugReizgrenze,zugAbrechnung];fs[rnd(fs.length)]($('tr-mix'));}
+  if(qs)bindQuiz($('quiz'),qs);
+  $('next').textContent=state.cur===NLES-1?'Zum Probespiel →':'Weiter →';
   renderNav();window.scrollTo(0,0);save();
 }
 function go(i){state.cur=Math.max(0,Math.min(L.length-1,i));render();}
-document.getElementById('prev').onclick=()=>go(state.cur-1);
-document.getElementById('next').onclick=()=>{if(!state.done.includes(state.cur))state.done.push(state.cur);
-  if(state.cur<L.length-1)go(state.cur+1);else{renderNav();save();main.insertAdjacentHTML('beforeend','<div class="fb ok">Geschafft! Jetzt hilft nur noch eins: echte Runden spielen.</div>');window.scrollTo(0,document.body.scrollHeight);}};
+$('prev').onclick=()=>go(state.cur-1);
+$('next').onclick=()=>{if(!state.done.includes(state.cur))state.done.push(state.cur);go(state.cur+1);};
+if(state.cur>=L.length)state.cur=0;
 render();
+}
 </script>
 </body>
 </html>
