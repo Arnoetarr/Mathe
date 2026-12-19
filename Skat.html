@@ -239,7 +239,8 @@ function stichWhy(cards,g,w){
   const lead=leadOf(cards[0],g);let why;
   if(cards.some(x=>isTrump(x,g)))why=`Im Stich liegt Trumpf. Der höchste Trumpf gewinnt, also <b>${cname(cards[w])}</b>.`;
   else{why=`Kein Trumpf im Stich. Es gewinnt die höchste Karte der ausgespielten Farbe (${SUITS[lead].name}), also <b>${cname(cards[w])}</b>.`;
-    if(g.type==='null')why+=' Im Null-Spiel gilt A, K, D, B, 10, 9, 8, 7.';}
+    if(g.type==='null'){why+=' Im Null-Spiel gilt A, K, D, B, 10, 9, 8, 7.';
+      if(cards.some(x=>x.r==='10'))why+=' Achtung: Die Zehn steht hier unter Dame und Bube. Im Farbspiel und Grand wäre sie die zweithöchste Karte.';}}
   if(lead==='T'&&cards[0].r==='B')why+=' Ein ausgespielter Bube gilt als Trumpf.';
   if(g.type!=='null')why+=` Der Stich bringt ${sumA(cards)} Augen.`;
   return why;
@@ -655,11 +656,33 @@ q:[{q:'Alleinspieler*in hat genau 60 Augen. Ergebnis?',o:['Gewonnen','Verloren',
 {q:'Wann bleibt die Gegenpartei Schneider?',o:['Mit höchstens 30 Augen','Ohne Stich','Mit weniger als 60 Augen'],a:0}]},
 
 {t:'Abschlussquiz',final:true,h:()=>`
-<p class="lead">Gemischte Fragen aus allen Lektionen, bei jedem Öffnen neu zusammengestellt. Danach geht es weiter zum Probespiel.</p>`},
+<p class="lead">Gemischte Fragen aus allen Lektionen, bei jedem Öffnen neu zusammengestellt. Danach geht es weiter zur Übungsecke und zum Probespiel.</p>`},
 
+{t:'Übungsecke',practice:true},
 {t:'Probespiel',play:true}
 ];
-const NLES=L.filter(l=>!l.play).length;
+const NLES=L.filter(l=>!l.play&&!l.practice).length;
+const UEB=[
+ {id:'stich',t:'Wer gewinnt den Stich?',f:()=>trainerStich},
+ {id:'bed',t:'Welche Karte darfst du legen?',f:()=>zugBedienen},
+ {id:'augen',t:'Augen zählen',f:()=>trainerAugen},
+ {id:'trumpf',t:'Trümpfe finden',f:()=>zugTrumpf},
+ {id:'wert',t:'Spielwert berechnen',f:()=>trainerWert},
+ {id:'grenze',t:'Bis wohin reizt du?',f:()=>zugReizgrenze},
+ {id:'reiz',t:'Reizwerte',f:()=>trainerReiz},
+ {id:'null',t:'Null-Spiel: drunter bleiben',f:()=>zugNull},
+ {id:'abr',t:'Punkte aufschreiben',f:()=>zugAbrechnung}
+];
+function practiceView(){
+  const cur=state.ueb||'stich';
+  main.innerHTML=`<h2>Übungsecke</h2>
+  <p class="lead">Alle Übungen zum Wiederholen an einem Ort. Jede Übung erzeugt immer neue Aufgaben.</p>
+  <div class="modes" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${UEB.map(u=>`<button class="opt ${u.id===cur?'ok':''}" data-u="${u.id}">${u.t}</button>`).join('')}</div>
+  <div class="box zug" id="ueb"></div>
+  <p class="note">Tipp: Starte jeden Lerntag mit ein paar Runden „Wer gewinnt den Stich?“ und „Augen zählen“, bevor du mit der nächsten Lektion weitermachst.</p>`;
+  main.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{state.ueb=b.dataset.u;save();practiceView();});
+  (UEB.find(u=>u.id===cur)||UEB[0]).f()($('ueb'));
+}
 
 /* ================= Probespiel ================= */
 const NAMES=['Du','Kim','Alex'];
@@ -1085,7 +1108,7 @@ function showResult(){
 /* ================= Navigation ================= */
 const main=$('main');
 function renderNav(){
-  $('nav').innerHTML=L.map((l,i)=>`<button class="chip ${i===state.cur?'on':''} ${state.done.includes(i)?'done':''} ${l.play?'play':''}" data-i="${i}">${l.play?'♠ ':state.done.includes(i)?'✓ ':''}${l.play?'':(i+1)+'. '}${l.t}</button>`).join('');
+  $('nav').innerHTML=L.map((l,i)=>`<button class="chip ${i===state.cur?'on':''} ${state.done.includes(i)?'done':''} ${l.play||l.practice?'play':''}" data-i="${i}">${l.play?'♠ ':l.practice?'↻ ':state.done.includes(i)?'✓ ':''}${l.play||l.practice?'':(i+1)+'. '}${l.t}</button>`).join('');
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(+b.dataset.i));
   const on=document.querySelector('.chip.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
   const d=state.done.filter(i=>i<NLES).length;
@@ -1098,6 +1121,7 @@ function render(){
   $('prev').style.visibility=state.cur===0?'hidden':'visible';
   $('next').style.visibility=l.play?'hidden':'visible';
   if(l.play){psMenu();renderNav();window.scrollTo(0,0);save();return;}
+  if(l.practice){practiceView();$('next').textContent='Zum Probespiel →';renderNav();window.scrollTo(0,0);save();return;}
   let qs=l.q;
   if(l.final)qs=shuffle(L.filter(x=>x.q).flatMap(x=>x.q)).slice(0,10);
   main.innerHTML=`<h2>${state.cur+1}. ${l.t}</h2>${l.h()}${qs?`<h3>${l.final?'Fragen':'Kurz-Quiz'}</h3><div id="quiz">${quizHTML(qs)}</div>`:''}
@@ -1106,7 +1130,7 @@ function render(){
   if(l.init)l.init();
   if(l.final){const fs=[trainerAugen,trainerStich,trainerWert,trainerReiz,zugTrumpf,zugBedienen,zugNull,zugReizgrenze,zugAbrechnung];fs[rnd(fs.length)]($('tr-mix'));}
   if(qs)bindQuiz($('quiz'),qs);
-  $('next').textContent=state.cur===NLES-1?'Zum Probespiel →':'Weiter →';
+  $('next').textContent=state.cur===NLES-1?'Zur Übungsecke →':'Weiter →';
   renderNav();window.scrollTo(0,0);save();
 }
 function go(i){state.cur=Math.max(0,Math.min(L.length-1,i));render();}
